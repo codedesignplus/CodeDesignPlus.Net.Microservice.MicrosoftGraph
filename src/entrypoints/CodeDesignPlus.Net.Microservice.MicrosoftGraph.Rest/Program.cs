@@ -13,6 +13,7 @@ using NodaTime.Serialization.SystemTextJson;
 using OpenTelemetry.Trace;
 using NodaTime.Serialization.JsonNet;
 using CodeDesignPlus.Net.gRpc.Clients.Extensions;
+using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.RateLimiting;
 
 
 var builder = WebApplication.CreateSlimBuilder(args);
@@ -52,6 +53,8 @@ builder.Services.AddCache(builder.Configuration);
 builder.Services.AddResources<Program>(builder.Configuration);
 builder.Services.AddHealthChecksServices();
 builder.Services.AddGrpcClients(builder.Configuration);
+// Los endpoints anonimos del registro de la app movil llevan limite por IP (pendings/775).
+builder.Services.AddSignUpRateLimiting(builder.Configuration);
 
 var app = builder.Build();
 
@@ -75,6 +78,8 @@ app.UseCodeErrorsValidation();
 app.UseCoreSwagger();
 
 app.UseHttpsRedirection();
+
+app.UseRateLimiter();
 
 app.UseAuth();
 

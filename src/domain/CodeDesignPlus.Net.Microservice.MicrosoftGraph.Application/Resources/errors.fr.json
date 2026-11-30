@@ -10,6 +10,14 @@
     "206": "Cet utilisateur n'existe pas dans le fournisseur d'identité.",
     "207": "Utilisateur introuvable.",
     "208": "Cet utilisateur existe déjà.",
-    "209": "Contexte de secrets introuvable."
+    "209": "Contexte de secrets introuvable.",
+    "210": "Saisissez votre adresse e-mail.",
+    "211": "Cette adresse e-mail n'est pas valide.",
+    "212": "Saisissez votre prénom.",
+    "213": "Saisissez votre nom de famille.",
+    "214": "Saisissez votre numéro de téléphone.",
+    "215": "Choisissez votre type de document.",
+    "216": "Ce type de document ne figure pas dans le catalogue du pays.",
+    "217": "Saisissez votre numéro de document."
   }
 }

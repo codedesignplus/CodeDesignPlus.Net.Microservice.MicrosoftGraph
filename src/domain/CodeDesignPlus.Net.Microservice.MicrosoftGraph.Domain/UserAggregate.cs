@@ -89,9 +89,33 @@ public class UserAggregate(Guid id) : AggregateRootBase(id)
         return aggregate;
     }
 
+    /// <summary>
+    /// Si el usuario ya quedó ligado a otra identidad del proveedor, distinta de la que llega.
+    /// </summary>
+    /// <remarks>
+    /// Un usuario recién creado desde el registro todavía no tiene identidad (<see cref="Guid.Empty"/>): eso no cuenta como
+    /// estar ligado a otra. Con la misma identidad tampoco.
+    /// </remarks>
+    /// <param name="identityProviderId">The identity that is signing in.</param>
+    /// <returns><c>true</c> when the user already belongs to another identity of the provider.</returns>
+    public bool IsLinkedToAnotherIdentityProvider(Guid identityProviderId)
+    {
+        return IdentityProviderId != Guid.Empty && IdentityProviderId != identityProviderId;
+    }
+
+    /// <summary>
+    /// Liga el usuario a su identidad del proveedor y vuelve a anunciarlo a los demás micros.
+    /// </summary>
+    /// <remarks>
+    /// Nunca reasigna la identidad de un usuario que ya tiene otra (pendings/775): con una segunda identidad para el mismo
+    /// correo —el mismo correo entrando por otro proveedor, por ejemplo— el usuario cambiaría de dueño. La vinculación de
+    /// cuentas es una decisión aparte.
+    /// </remarks>
+    /// <param name="identityProviderId">The identity of the provider that is signing in.</param>
     public void CompleteProviderRegistration(Guid identityProviderId)
     {
         DomainGuard.GuidIsEmpty(identityProviderId, Errors.IdIdentityProviderIsInvalid);
+        DomainGuard.IsTrue(IsLinkedToAnotherIdentityProvider(identityProviderId), Errors.IdentityProviderIdAlreadyAssigned);
 
         IdentityProviderId = identityProviderId;
         UpdatedAt = SystemClock.Instance.GetCurrentInstant();

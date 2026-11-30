@@ -225,6 +225,68 @@ public class IdentityServer(IGraphClient graph, IMapper mapper, ILogger<Identity
     }
 
     /// <summary>
+    /// Lee del directorio los datos con los que la persona se registró: nombres, correo, teléfono y documento.
+    /// </summary>
+    /// <remarks>
+    /// Se piden solo las propiedades que hacen falta, para que la lectura quepa en el plazo del proveedor de claims de Entra
+    /// (unos dos segundos para toda la emisión del token). Un usuario que no existe es <c>null</c>; cualquier otro fallo
+    /// sube, porque quien llama está creando al usuario.
+    /// </remarks>
+    /// <param name="id">The object id of the user in the directory.</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>The sign-up data, or <c>null</c> when the directory has no user with that id.</returns>
+    public async Task<SignUpProfile?> GetSignUpProfileAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var options = graphOptions.Value;
+
+        try
+        {
+            var response = await graph.Client.Users[id.ToString()].GetAsync((requestConfiguration) =>
+            {
+                requestConfiguration.QueryParameters.Select = ["id", "displayName", "givenName", "surname", "mail", "identities", options.PhoneClaim, options.DocumentTypeClaim, options.DocumentNumberClaim];
+            }, cancellationToken: cancellationToken);
+
+            if (response is null)
+            {
+                return null;
+            }
+
+            return ToSignUpProfile(response, options);
+        }
+        catch (ODataError error) when (error.ResponseStatusCode == 404)
+        {
+            logger.LogWarning("The user {Id} does not exist in the directory.", id);
+
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Arma los datos del registro con lo que devolvió el directorio.
+    /// </summary>
+    /// <remarks>
+    /// El correo es <c>mail</c> y, si viene vacío —lo normal en una cuenta local de Entra External ID—, la identidad
+    /// <c>emailAddress</c>, que es con la que la persona inicia sesión. Las tres extensiones (teléfono, tipo y número de
+    /// documento) llegan en <c>AdditionalData</c> con los nombres configurados en <see cref="GraphOptions"/>.
+    /// </remarks>
+    /// <param name="user">The user returned by Microsoft Graph.</param>
+    /// <param name="options">The Graph options with the names of the extension attributes.</param>
+    /// <returns>The sign-up data.</returns>
+    public static SignUpProfile ToSignUpProfile(Microsoft.Graph.Models.User user, GraphOptions options)
+    {
+        var email = user.Mail;
+
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            email = user.Identities?.FirstOrDefault(x => string.Equals(x.SignInType, "emailAddress", StringComparison.OrdinalIgnoreCase))?.IssuerAssignedId;
+        }
+
+        return new SignUpProfile(Guid.Parse(user.Id!), email, user.GivenName, user.Surname, user.DisplayName, NullIfEmpty(LeerExtension(user, options.PhoneClaim)), NullIfEmpty(LeerExtension(user, options.DocumentTypeClaim)), NullIfEmpty(LeerExtension(user, options.DocumentNumberClaim)));
+    }
+
+    private static string? NullIfEmpty(string value) => string.IsNullOrWhiteSpace(value) ? null : value;
+
+    /// <summary>
     /// Creates a new user.
     /// </summary>
     /// <param name="user">The user object representing the user to create.</param>

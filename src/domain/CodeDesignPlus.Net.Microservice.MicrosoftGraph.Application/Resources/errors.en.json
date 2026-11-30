@@ -10,6 +10,14 @@
     "206": "The user does not exist in IdentityServer",
     "207": "The user was not found",
     "208": "The user already exists",
-    "209": "The secret context was not found"
+    "209": "The secret context was not found",
+    "210": "Enter your email.",
+    "211": "That email is not valid.",
+    "212": "Enter your given name.",
+    "213": "Enter your surname.",
+    "214": "Enter your phone number.",
+    "215": "Choose your document type.",
+    "216": "That document type is not in the country catalog.",
+    "217": "Enter your document number."
   }
 }

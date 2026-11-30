@@ -1,8 +1,8 @@
 using CodeDesignPlus.Net.Exceptions;
-using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.TypeDocument.Queries.FindByCode;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Commands.CreateUserFromSSO;
-using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.ValueObjects;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.DataTransferObjects;
+using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.Test.Helpers;
+using FluentValidation;
 using Microsoft.Extensions.Logging.Abstractions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -12,20 +12,19 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.Test.Controllers;
 
 /// <summary>
 /// Cuando el número de documento no cumple el formato de su tipo, el registro de Entra External ID no se corta con un
-/// error: se le responde con <c>showValidationError</c>, que pinta el motivo junto al campo y deja corregirlo.
+/// error: se le responde con <c>showValidationError</c>, que pinta el motivo junto al campo y deja corregirlo. Las reglas son
+/// las de verdad (<c>SignUpValidation</c>), las mismas de la app móvil y del alta justo a tiempo (pendings/775).
 /// </summary>
 public class IdentityProviderDocumentNumberTest
 {
     private const string DocumentNumberKey = "extension_17aa212c04384bec8b49961f4d1acb45_DocumentNumber";
-
-    private static readonly DocumentType TaxId = new(Guid.NewGuid(), "Tax identification number", "31");
 
     private readonly Mock<IMediator> mediator = new();
     private readonly IdentityProviderController controller;
 
     public IdentityProviderDocumentNumberTest()
     {
-        mediator.Setup(x => x.Send(It.IsAny<FindTypeDocumentByCodeQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(TaxId);
+        new RealSignUpValidation().Wire(mediator);
 
         controller = new IdentityProviderController(mediator.Object, NullLogger<IdentityProviderController>.Instance);
     }
@@ -33,25 +32,19 @@ public class IdentityProviderDocumentNumberTest
     [Fact]
     public async Task CreateUser_CheckDigitIsMissing_ShowsTheReasonOnTheDocumentNumber()
     {
-        // Arrange
-        this.TheDomainRejectsWith(DomainErrors.DocumentCheckDigitIsMissing.With("901888777", 3));
-
         // Act
-        var response = await controller.CreateUser(BuildRequest("901888777", "es-co"), CancellationToken.None);
+        var response = await controller.CreateUser(BuildRequest("900765432", "es-co"), CancellationToken.None);
 
         // Assert
         var action = Assert.IsType<ShowValidationError>(Assert.Single(response.Data.Actions));
 
         Assert.Equal("Corrige el dato señalado para continuar.", action.Message);
-        Assert.Equal("Este tipo de documento se escribe con guion y dígito de verificación. Si 901888777 es el número sin el dígito, escríbelo así: 901888777-3.", Assert.Single(action.AttributeErrors, x => x.Key == DocumentNumberKey).Value);
+        Assert.Equal("Este tipo de documento se escribe con guion y dígito de verificación. Si 900765432 es el número sin el dígito, escríbelo así: 900765432-6.", Assert.Single(action.AttributeErrors, x => x.Key == DocumentNumberKey).Value);
     }
 
     [Fact]
     public async Task CreateUser_CheckDigitDoesNotMatch_SaysWhichDigitItIs()
     {
-        // Arrange
-        this.TheDomainRejectsWith(DomainErrors.DocumentCheckDigitDoesNotMatch.With("901888777", 3, '5'));
-
         // Act
         var response = await controller.CreateUser(BuildRequest("901888777-5", "es-co"), CancellationToken.None);
 
@@ -64,9 +57,6 @@ public class IdentityProviderDocumentNumberTest
     [Fact]
     public async Task CreateUser_CheckDigitMayBeAttached_ShowsBothReadingsOnTheDocumentNumber()
     {
-        // Arrange
-        this.TheDomainRejectsWith(DomainErrors.DocumentCheckDigitMayBeAttached.With("9018887773", "901888777", '3', 5));
-
         // Act
         var response = await controller.CreateUser(BuildRequest("9018887773", "es-co"), CancellationToken.None);
 
@@ -79,9 +69,6 @@ public class IdentityProviderDocumentNumberTest
     [Fact]
     public async Task CreateUser_NumberFormatIsInvalid_ShowsTheReasonOnTheDocumentNumber()
     {
-        // Arrange
-        this.TheDomainRejectsWith(DomainErrors.DocumentNumberFormatIsInvalid);
-
         // Act
         var response = await controller.CreateUser(BuildRequest("901.888.777-3", "es-co"), CancellationToken.None);
 
@@ -98,27 +85,21 @@ public class IdentityProviderDocumentNumberTest
     [InlineData(null, "Fix the highlighted field to continue.")]
     public async Task CreateUser_DocumentNumberRejected_AnswersInTheLanguageOfTheForm(string? locale, string expected)
     {
-        // Arrange
-        this.TheDomainRejectsWith(DomainErrors.DocumentCheckDigitIsMissing.With("901888777", 3));
-
         // Act
-        var response = await controller.CreateUser(BuildRequest("901888777", locale), CancellationToken.None);
+        var response = await controller.CreateUser(BuildRequest("900765432", locale), CancellationToken.None);
 
         // Assert
         var action = Assert.IsType<ShowValidationError>(Assert.Single(response.Data.Actions));
 
         Assert.Equal(expected, action.Message);
-        Assert.Contains("901888777-3", action.AttributeErrors[DocumentNumberKey]);
+        Assert.Contains("900765432-6", action.AttributeErrors[DocumentNumberKey]);
     }
 
     [Fact]
     public async Task CreateUser_DocumentNumberRejected_SerializesAsEntraExpects()
     {
-        // Arrange
-        this.TheDomainRejectsWith(DomainErrors.DocumentCheckDigitIsMissing.With("901888777", 3));
-
         // Act
-        var response = await controller.CreateUser(BuildRequest("901888777", "en-us"), CancellationToken.None);
+        var response = await controller.CreateUser(BuildRequest("900765432", "en-us"), CancellationToken.None);
 
         // Assert
         var json = JObject.Parse(JsonConvert.SerializeObject(response));
@@ -127,14 +108,14 @@ public class IdentityProviderDocumentNumberTest
         Assert.Equal("microsoft.graph.onAttributeCollectionSubmitResponseData", (string?)json["data"]!["@odata.type"]);
         Assert.Equal("microsoft.graph.attributeCollectionSubmit.showValidationError", (string?)action["@odata.type"]);
         Assert.Equal("Fix the highlighted field to continue.", (string?)action["message"]);
-        Assert.Contains("901888777-3", (string?)action["attributeErrors"]![DocumentNumberKey]);
+        Assert.Contains("900765432-6", (string?)action["attributeErrors"]![DocumentNumberKey]);
     }
 
     [Fact]
     public async Task CreateUser_ValidDocumentNumber_SerializesTheDefaultBehavior()
     {
         // Act
-        var response = await controller.CreateUser(BuildRequest("901888777-3", "es-co"), CancellationToken.None);
+        var response = await controller.CreateUser(BuildRequest("900765432-6", "es-co"), CancellationToken.None);
 
         // Assert
         var json = JObject.Parse(JsonConvert.SerializeObject(response));
@@ -145,26 +126,34 @@ public class IdentityProviderDocumentNumberTest
     }
 
     [Fact]
-    public async Task CreateUser_AnotherDomainRejection_IsNotTurnedIntoAValidationError()
+    public async Task CreateUser_AnotherInvalidDatum_ThrowsTheStandardErrorInsteadOfShowingIt()
     {
-        // Arrange
-        this.TheDomainRejectsWith(DomainErrors.PhoneIsRequired);
-
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => controller.CreateUser(BuildRequest("901888777-3", "es-co"), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<ValidationException>(() => controller.CreateUser(BuildRequest("900765432-6", "es-co", phone: null), CancellationToken.None));
 
         // Assert
-        Assert.Equal(DomainErrors.PhoneIsRequired.GetCode(), exception.Code);
+        Assert.Equal("Phone", Assert.Single(exception.Errors).PropertyName);
+        mediator.Verify(x => x.Send(It.IsAny<CreateUserFromSSOCommand>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
-    public async Task CreateUser_SameCodeFromAnotherLayer_IsNotTurnedIntoAValidationError()
+    public async Task CreateUser_DocumentNumberRejectedAndEmailTaken_ThrowsTheStandardError()
+    {
+        // Act
+        var exception = await Assert.ThrowsAsync<ValidationException>(() => controller.CreateUser(BuildRequest("900765432", "es-co", email: RealSignUpValidation.ExistingEmail), CancellationToken.None));
+
+        // Assert
+        Assert.Equal(["DocumentNumber", "Email"], exception.Errors.Select(x => x.PropertyName));
+    }
+
+    [Fact]
+    public async Task CreateUser_DomainRejectsWhileCreating_PropagatesTheError()
     {
         // Arrange
-        mediator.Setup(x => x.Send(It.IsAny<CreateUserFromSSOCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new CodeDesignPlusException(Layer.Application, DomainErrors.DocumentCheckDigitIsMissing.With("901888777", 3)));
+        mediator.Setup(x => x.Send(It.IsAny<CreateUserFromSSOCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new CodeDesignPlusException(Layer.Application, DomainErrors.DocumentCheckDigitIsMissing.With("900765432", 3)));
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => controller.CreateUser(BuildRequest("901888777", "es-co"), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => controller.CreateUser(BuildRequest("900765432-6", "es-co"), CancellationToken.None));
 
         // Assert
         Assert.Equal(Layer.Application, exception.Layer);
@@ -192,12 +181,7 @@ public class IdentityProviderDocumentNumberTest
         Assert.Equal("es-co", request!.Data.AuthenticationContext!.Client!.Locale);
     }
 
-    private void TheDomainRejectsWith(Error error)
-    {
-        mediator.Setup(x => x.Send(It.IsAny<CreateUserFromSSOCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new CodeDesignPlusException(Layer.Domain, error));
-    }
-
-    private static OnAttributeCollectionSubmitRequest BuildRequest(string documentNumber, string? locale)
+    private static OnAttributeCollectionSubmitRequest BuildRequest(string documentNumber, string? locale, string? phone = "+573105550131", string email = "joe@fake.com")
     {
         return new OnAttributeCollectionSubmitRequest
         {
@@ -210,11 +194,11 @@ public class IdentityProviderDocumentNumberTest
                     {
                         ["givenName"] = new() { Value = "Joe" },
                         ["surname"] = new() { Value = "Doe" },
-                        ["extension_17aa212c04384bec8b49961f4d1acb45_Phone"] = new() { Value = "+573105550131" },
+                        ["extension_17aa212c04384bec8b49961f4d1acb45_Phone"] = new() { Value = phone },
                         [DocumentNumberKey] = new() { Value = documentNumber },
                         ["extension_17aa212c04384bec8b49961f4d1acb45_DocumentType"] = new() { Value = "31" },
                     },
-                    Identities = [new Identity { SignInType = "emailAddress", IssuerAssignedId = "joe@fake.com" }],
+                    Identities = [new Identity { SignInType = "emailAddress", IssuerAssignedId = email }],
                 },
             },
         };

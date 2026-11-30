@@ -27,6 +27,15 @@ public class CompleteProviderRegistrationCommandHandler(IUserRepository reposito
 
         ApplicationGuard.IsNull(aggregate, Errors.UserNotFound);
 
+        // Un usuario ya ligado a otra identidad no cambia de dueno (pendings/775): se deja como esta, se avisa y el token
+        // sale con su id. Vincular cuentas es una decision aparte.
+        if (aggregate!.IsLinkedToAnotherIdentityProvider(request.IdentityProviderId))
+        {
+            logger.LogWarning("CompleteProviderRegistration skipped: the user is already linked to another identity. AggregateId: {AggregateId} | CurrentIdentityProviderId: {CurrentIdentityProviderId} | IncomingIdentityProviderId: {IdentityProviderId}", aggregate.Id, aggregate.IdentityProviderId, request.IdentityProviderId);
+
+            return aggregate.Id;
+        }
+
         logger.LogDebug("CompleteProviderRegistration: calling CompleteProviderRegistration on aggregate. AggregateId: {AggregateId} | IdentityProviderId: {IdentityProviderId}", aggregate!.Id, request.IdentityProviderId);
 
         aggregate.CompleteProviderRegistration(request.IdentityProviderId);

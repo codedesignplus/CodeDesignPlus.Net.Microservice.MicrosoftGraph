@@ -10,6 +10,14 @@
     "206": "Ese usuario no existe en el proveedor de identidad.",
     "207": "No encontramos ese usuario.",
     "208": "Ese usuario ya existe.",
-    "209": "No encontramos el contexto de secretos."
+    "209": "No encontramos el contexto de secretos.",
+    "210": "Escribe tu correo.",
+    "211": "Ese correo no es válido.",
+    "212": "Escribe tus nombres.",
+    "213": "Escribe tus apellidos.",
+    "214": "Escribe tu teléfono.",
+    "215": "Elige tu tipo de documento.",
+    "216": "Ese tipo de documento no está en el catálogo del país.",
+    "217": "Escribe tu número de documento."
   }
 }

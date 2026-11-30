@@ -1,3 +1,4 @@
+using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Models;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.ValueObjects;
 
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Services;
@@ -17,4 +18,10 @@ public interface ITypeDocumentCatalog
     /// <param name="code">The code chosen in the sign-up form, with or without surrounding spaces.</param>
     /// <returns>The document type, or <c>null</c> if the country catalog has no type with that code.</returns>
     DocumentType? FindByCode(string code);
+
+    /// <summary>
+    /// Todos los tipos de documento del país, en el orden del fichero sembrado.
+    /// </summary>
+    /// <returns>The document types of the country.</returns>
+    IReadOnlyList<CountryDocumentType> GetAll();
 }

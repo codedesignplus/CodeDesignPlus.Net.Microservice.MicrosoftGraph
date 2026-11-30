@@ -178,6 +178,11 @@ public class IdentityServerFake : IIdentityServer
     }
 
 
+    public Task<SignUpProfile?> GetSignUpProfileAsync(Guid id, CancellationToken cancellationToken)
+    {
+        return Task.FromResult<SignUpProfile?>(null);
+    }
+
     public Task UpdateUserPhoneAsync(Guid id, string phone, CancellationToken cancellationToken)
     {
         UpdateUserPhoneInvokeHistory.Add(id.ToString(), [id, phone, cancellationToken]);

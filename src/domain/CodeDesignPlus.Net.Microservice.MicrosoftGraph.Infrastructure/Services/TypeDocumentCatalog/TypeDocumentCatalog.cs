@@ -1,4 +1,5 @@
 using System.Reflection;
+using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Models;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Services;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.ValueObjects;
 using JsonSerializer = System.Text.Json.JsonSerializer;
@@ -19,6 +20,7 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Infrastructure.Services
 public sealed class TypeDocumentCatalog : ITypeDocumentCatalog
 {
     private readonly Dictionary<string, DocumentType> byCode;
+    private readonly List<CountryDocumentType> all;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TypeDocumentCatalog"/> class.
@@ -28,7 +30,10 @@ public sealed class TypeDocumentCatalog : ITypeDocumentCatalog
     {
         ArgumentNullException.ThrowIfNull(types);
 
-        byCode = types.ToDictionary(x => Normalize(x.Code), x => new DocumentType(x.Id, x.Name, x.Code));
+        var list = types.ToList();
+
+        byCode = list.ToDictionary(x => Normalize(x.Code), x => new DocumentType(x.Id, x.Name, x.Code));
+        all = [.. list.Select(x => new CountryDocumentType(x.Id, x.Code, x.Name, x.Abbreviation))];
     }
 
     /// <inheritdoc/>
@@ -41,6 +46,9 @@ public sealed class TypeDocumentCatalog : ITypeDocumentCatalog
 
         return byCode.GetValueOrDefault(Normalize(code));
     }
+
+    /// <inheritdoc/>
+    public IReadOnlyList<CountryDocumentType> GetAll() => all;
 
     /// <summary>
     /// Lee los tipos de documento del pais indicado. Falla si no hay pais o si no existe su fichero.
@@ -75,4 +83,5 @@ public sealed class TypeDocumentCatalog : ITypeDocumentCatalog
 /// <param name="Name">The display name.</param>
 /// <param name="Description">The description.</param>
 /// <param name="Code">The country code; in Colombia, the DIAN code.</param>
-public record TypeDocumentSeed(Guid Id, string Name, string? Description, string Code);
+/// <param name="Abbreviation">The short name the screens show, e.g. "CC".</param>
+public record TypeDocumentSeed(Guid Id, string Name, string? Description, string Code, string? Abbreviation = null);

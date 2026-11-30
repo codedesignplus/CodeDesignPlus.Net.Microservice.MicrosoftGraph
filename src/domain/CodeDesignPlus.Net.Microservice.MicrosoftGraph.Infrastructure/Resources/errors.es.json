@@ -3,15 +3,9 @@
   "errors": {
     "300": "Error desconocido.",
     "301": "No se pudo crear el usuario en Microsoft Graph.",
-    "302": "El correo es obligatorio para crear el usuario.",
-    "303": "El nombre es obligatorio para crear el usuario.",
-    "304": "Los apellidos son obligatorios para crear el usuario.",
-    "305": "El teléfono es obligatorio para crear el usuario.",
     "306": "Los datos de registro del usuario no son válidos.",
     "307": "No encontramos ese usuario.",
-    "308": "El número de documento es obligatorio para crear el usuario.",
-    "309": "El tipo de documento es obligatorio para crear el usuario.",
-    "310": "Ese tipo de documento no está en el catálogo del país.",
-    "311": "Corrige el dato señalado para continuar."
+    "311": "Corrige el dato señalado para continuar.",
+    "312": "Hiciste demasiadas solicitudes seguidas. Espera un momento y vuelve a intentarlo."
   }
 }

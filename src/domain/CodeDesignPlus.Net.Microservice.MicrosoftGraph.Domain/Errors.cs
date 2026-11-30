@@ -51,4 +51,9 @@ public class Errors: IErrorCodes
     /// Argumentos: lo escrito, lo escrito sin el último dígito, ese último dígito y el dígito de todo lo escrito.
     /// </summary>
     public static readonly Error DocumentCheckDigitMayBeAttached = new("121");
+
+    /// <summary>
+    /// El usuario ya está ligado a otra identidad del proveedor y no se le reasigna (pendings/775).
+    /// </summary>
+    public static readonly Error IdentityProviderIdAlreadyAssigned = new("122");
 }

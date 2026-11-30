@@ -1,11 +1,10 @@
-using CodeDesignPlus.Net.Exceptions;
-using CodeDesignPlus.Net.Exceptions.Extensions;
-using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.TypeDocument.Queries.FindByCode;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Commands.CreateUserFromSSO;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.ValueObjects;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.DataTransferObjects;
+using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.Test.Helpers;
+using FluentValidation;
 using Microsoft.Extensions.Logging.Abstractions;
-using InfrastructureErrors = CodeDesignPlus.Net.Microservice.MicrosoftGraph.Infrastructure.Errors;
+using ApplicationErrors = CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.Errors;
 
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.Test.Controllers;
 
@@ -22,6 +21,8 @@ public class IdentityProviderControllerTest
 
     public IdentityProviderControllerTest()
     {
+        new RealSignUpValidation().Wire(mediator);
+
         controller = new IdentityProviderController(mediator.Object, NullLogger<IdentityProviderController>.Instance);
     }
 
@@ -30,7 +31,6 @@ public class IdentityProviderControllerTest
     {
         // Arrange
         var cedula = new DocumentType(Guid.Parse("c0d0c000-0000-0000-0000-000000000013"), "Cédula de Ciudadanía", "13");
-        mediator.Setup(x => x.Send(It.Is<FindTypeDocumentByCodeQuery>(q => q.Code == "13"), It.IsAny<CancellationToken>())).ReturnsAsync(cedula);
 
         // Act
         await controller.CreateUser(BuildRequest("13"), CancellationToken.None);
@@ -46,23 +46,23 @@ public class IdentityProviderControllerTest
     public async Task CreateUser_WithoutDocumentType_ThrowsDocumentTypeIsRequired(string? code)
     {
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => controller.CreateUser(BuildRequest(code), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<ValidationException>(() => controller.CreateUser(BuildRequest(code), CancellationToken.None));
 
         // Assert
-        Assert.Equal(InfrastructureErrors.DocumentTypeIsRequired.GetCode(), exception.Code);
+        var failure = Assert.Single(exception.Errors);
+
+        Assert.Equal("DocumentType", failure.PropertyName);
+        Assert.Equal(ApplicationErrors.DocumentTypeIsRequired.Code, failure.ErrorCode);
     }
 
     [Fact]
     public async Task CreateUser_WithUnknownDocumentType_ThrowsDocumentTypeNotFound()
     {
-        // Arrange
-        mediator.Setup(x => x.Send(It.IsAny<FindTypeDocumentByCodeQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync((DocumentType?)null);
-
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => controller.CreateUser(BuildRequest("99"), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<ValidationException>(() => controller.CreateUser(BuildRequest("99"), CancellationToken.None));
 
         // Assert
-        Assert.Equal(InfrastructureErrors.DocumentTypeNotFound.GetCode(), exception.Code);
+        Assert.Equal(ApplicationErrors.DocumentTypeNotFound.Code, Assert.Single(exception.Errors).ErrorCode);
         mediator.Verify(x => x.Send(It.IsAny<CreateUserFromSSOCommand>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

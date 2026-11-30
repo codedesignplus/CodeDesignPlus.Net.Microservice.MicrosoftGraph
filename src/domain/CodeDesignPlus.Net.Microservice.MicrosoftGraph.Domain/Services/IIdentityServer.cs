@@ -88,6 +88,18 @@ public interface IIdentityServer
     Task<Domain.Models.User?> GetUserByEmailAsync(string email, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Lee del directorio los datos con los que la persona se registró: nombres, correo, teléfono y documento.
+    /// </summary>
+    /// <remarks>
+    /// A diferencia de <see cref="GetUserByIdAsync"/>, no se traga los fallos: quien la usa está creando al usuario y un
+    /// fallo del directorio tiene que cortar la operación, no convertirse en un usuario a medias.
+    /// </remarks>
+    /// <param name="id">The object id of the user in the directory.</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>The sign-up data, or <c>null</c> when the directory has no user with that id.</returns>
+    Task<SignUpProfile?> GetSignUpProfileAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Creates a new user.
     /// </summary>
     /// <param name="user">The user object representing the user to create.</param>
