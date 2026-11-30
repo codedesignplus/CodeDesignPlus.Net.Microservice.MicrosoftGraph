@@ -61,7 +61,7 @@ public class IdentityProviderController(IMediator mediator, ILogger<IdentityProv
 
         var data = new SignUpData(email, givenName, surname, displayName, documentTypeCode, documentNumber, phone);
 
-        var validation = await mediator.Send(new ValidateSignUpQuery(data), cancellationToken);
+        var validation = await mediator.Send(new ValidateSignUpQuery(data, CheckEmailIsTaken: true), cancellationToken);
 
         var response = OnAttributeCollectionSubmitResponse.Create();
 
@@ -106,9 +106,11 @@ public class IdentityProviderController(IMediator mediator, ILogger<IdentityProv
     /// <remarks>
     /// Con la API de autenticación nativa de Entra External ID no se ejecuta <c>OnAttributeCollectionSubmit</c>, así que la
     /// app pregunta aquí antes de enviar los atributos para pintar cada error junto a su campo (pendings/775). Aplica las
-    /// mismas reglas que el registro alojado. Responde 204 si todo pasa y, si no, 400 con <c>invalid_params</c>: un elemento
-    /// por dato, con el campo (<c>name</c>), el motivo en el idioma de <c>Accept-Language</c> (<c>reason</c>) y el código del
-    /// catálogo (<c>code</c>). Tiene límite de peticiones por IP.
+    /// mismas reglas que el registro alojado salvo una: no dice si el correo ya tiene cuenta, porque sin sesión serviría para
+    /// averiguarlo; eso lo responde Entra (<c>user_already_exists</c>) en el primer paso del registro nativo. Responde 204 si
+    /// todo pasa y, si no, 400 con <c>invalid_params</c>: un elemento por dato, con el campo (<c>name</c>), el motivo en el
+    /// idioma de <c>Accept-Language</c> (<c>reason</c>) y el código del catálogo (<c>code</c>). Tiene límite de peticiones
+    /// por IP.
     /// </remarks>
     /// <param name="request">The sign-up data.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -124,7 +126,7 @@ public class IdentityProviderController(IMediator mediator, ILogger<IdentityProv
     {
         var data = new SignUpData(request.Email, request.GivenName, request.Surname, request.DisplayName, request.DocumentType, request.DocumentNumber, request.Phone);
 
-        var validation = await mediator.Send(new ValidateSignUpQuery(data), cancellationToken);
+        var validation = await mediator.Send(new ValidateSignUpQuery(data, CheckEmailIsTaken: false), cancellationToken);
 
         validation.ThrowIfInvalid();
 

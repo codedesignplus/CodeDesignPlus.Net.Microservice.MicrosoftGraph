@@ -59,7 +59,7 @@ public class EnsureUserFromIdentityProviderCommandHandler(IUserRepository reposi
 
         var data = new SignUpData(profile.Email, profile.GivenName, profile.Surname, profile.DisplayName, profile.DocumentType, profile.DocumentNumber, profile.Phone);
 
-        var validation = await signUpValidation.ValidateAsync(data, cancellationToken);
+        var validation = await signUpValidation.ValidateAsync(data, checkEmailIsTaken: true, cancellationToken);
 
         validation.ThrowIfInvalid();
 

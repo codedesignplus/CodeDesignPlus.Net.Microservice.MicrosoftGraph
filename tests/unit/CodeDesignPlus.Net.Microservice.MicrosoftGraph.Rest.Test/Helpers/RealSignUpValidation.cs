@@ -46,6 +46,6 @@ public sealed class RealSignUpValidation
     /// <param name="mediator">The mediator mock.</param>
     public void Wire(Mock<IMediator> mediator)
     {
-        mediator.Setup(x => x.Send(It.IsAny<ValidateSignUpQuery>(), It.IsAny<CancellationToken>())).Returns((ValidateSignUpQuery query, CancellationToken token) => this.Validation.ValidateAsync(query.Data, token));
+        mediator.Setup(x => x.Send(It.IsAny<ValidateSignUpQuery>(), It.IsAny<CancellationToken>())).Returns((ValidateSignUpQuery query, CancellationToken token) => this.Validation.ValidateAsync(query.Data, query.CheckEmailIsTaken, token));
     }
 }

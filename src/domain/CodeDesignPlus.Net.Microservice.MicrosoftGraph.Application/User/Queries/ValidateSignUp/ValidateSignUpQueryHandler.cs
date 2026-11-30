@@ -13,6 +13,6 @@ public class ValidateSignUpQueryHandler(ISignUpValidation validation) : IRequest
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
-        return validation.ValidateAsync(request.Data, cancellationToken);
+        return validation.ValidateAsync(request.Data, request.CheckEmailIsTaken, cancellationToken);
     }
 }

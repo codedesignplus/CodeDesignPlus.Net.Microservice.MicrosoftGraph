@@ -23,7 +23,7 @@ public sealed class SignUpValidation(IUserRepository repository, ITypeDocumentCa
     private static readonly string[] DocumentNumberRejections = [DomainErrors.DocumentCheckDigitIsMissing.Code, DomainErrors.DocumentCheckDigitDoesNotMatch.Code, DomainErrors.DocumentNumberFormatIsInvalid.Code, DomainErrors.DocumentCheckDigitMayBeAttached.Code];
 
     /// <inheritdoc/>
-    public async Task<SignUpValidationResult> ValidateAsync(SignUpData data, CancellationToken cancellationToken)
+    public async Task<SignUpValidationResult> ValidateAsync(SignUpData data, bool checkEmailIsTaken, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(data, Errors.InvalidRequest);
 
@@ -57,7 +57,7 @@ public sealed class SignUpValidation(IUserRepository repository, ITypeDocumentCa
             this.CheckDocumentNumber(violations, documentType, data.DocumentNumber);
         }
 
-        if (emailIsUsable && await repository.ExistsAsync(data.Email!, cancellationToken))
+        if (checkEmailIsTaken && emailIsUsable && await repository.ExistsAsync(data.Email!, cancellationToken))
         {
             violations.Add(new SignUpViolation(nameof(SignUpData.Email), Errors.UserAlreadyExists));
         }

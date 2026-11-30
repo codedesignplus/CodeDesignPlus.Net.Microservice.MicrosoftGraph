@@ -130,6 +130,24 @@ public class EnsureUserFromIdentityProviderCommandHandlerTest
     }
 
     [Fact]
+    public async Task Handle_EmailTakenWithoutBeingFoundByIt_ThrowsUserAlreadyExistsAndCreatesNothing()
+    {
+        // Arrange
+        this.TheDirectoryHas(new SignUpProfile(identity, "joe@fake.com", "Joe", "Doe", null, "+573105550131", "13", "1023456781"));
+        repository.Setup(x => x.ExistsAsync("joe@fake.com", It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+        // Act
+        var exception = await Assert.ThrowsAsync<ValidationException>(() => handler.Handle(new EnsureUserFromIdentityProviderCommand(identity, "joe@fake.com"), CancellationToken.None));
+
+        // Assert
+        var failure = Assert.Single(exception.Errors);
+
+        Assert.Equal("Email", failure.PropertyName);
+        Assert.Equal(ApplicationErrors.UserAlreadyExists.Code, failure.ErrorCode);
+        mediator.Verify(x => x.Send(It.IsAny<CreateUserFromSSOCommand>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task Handle_MissingDocumentTypeInTheDirectory_ThrowsDocumentTypeIsRequired()
     {
         // Arrange

@@ -8,7 +8,8 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.RateLimiting;
 /// <remarks>
 /// <para>
 /// Los endpoints del registro de la app móvil (<c>ValidateSignUp</c> y <c>DocumentTypes</c>) no llevan sesión: sin límite,
-/// cualquiera podría usarlos para recorrer correos o cargar el micro. La ventana es fija y no se encola nada.
+/// cualquiera podría usarlos para cargar el micro. La ventana es fija y no se encola nada. El cupo es holgado porque muchas
+/// copropiedades salen a internet por la misma IP; Front Door pone además su propio límite a todo el sitio.
 /// </para>
 /// <para>
 /// La IP sale de <see cref="ClientIpHeader"/> y, si la petición no la trae, de la conexión. Detrás de Front Door la conexión

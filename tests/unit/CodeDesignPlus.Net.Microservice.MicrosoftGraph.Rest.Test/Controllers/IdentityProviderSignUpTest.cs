@@ -17,7 +17,6 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using Newtonsoft.Json.Linq;
-using ApplicationErrors = CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.Errors;
 using DomainErrors = CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Errors;
 
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.Test.Controllers;
@@ -65,19 +64,16 @@ public class IdentityProviderSignUpTest
     }
 
     [Fact]
-    public async Task ValidateSignUp_EmailAlreadyRegistered_RejectsTheEmail()
+    public async Task ValidateSignUp_EmailAlreadyRegistered_DoesNotRevealIt()
     {
         // Arrange
         var request = BuildRequest(email: RealSignUpValidation.ExistingEmail);
 
         // Act
-        var exception = await Assert.ThrowsAsync<ValidationException>(() => controller.ValidateSignUp(request, CancellationToken.None));
+        var result = await controller.ValidateSignUp(request, CancellationToken.None);
 
         // Assert
-        var failure = Assert.Single(exception.Errors);
-
-        Assert.Equal("Email", failure.PropertyName);
-        Assert.Equal(ApplicationErrors.UserAlreadyExists.Code, failure.ErrorCode);
+        Assert.IsType<NoContentResult>(result);
     }
 
     [Fact]
