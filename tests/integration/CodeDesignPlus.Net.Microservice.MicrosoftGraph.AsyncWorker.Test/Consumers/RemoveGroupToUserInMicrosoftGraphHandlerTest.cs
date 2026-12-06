@@ -40,13 +40,13 @@ public class RemoveGroupToUserInMicrosoftGraphHandlerTest(Server<Program> server
         var pubsub = this.Services.GetRequiredService<IPubSub>();
         var roleAggregate = RoleAggregate.Create(Guid.NewGuid(), Guid.NewGuid(), "Admin", "This role is for admin", true);
         var userAggregate = UserAggregate.Create(Guid.NewGuid(), Guid.NewGuid(), Domain.Enums.IdentityProvider.MicrosoftEntraExternalId, "Joe", "Doe", "joee.doenew@fake.com", "3107545252", "Joe Doe", "1234567890", new DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), "key", "cipher", false, true);
-        var domainEvent = new RoleRemovedToUserDomainEvent(userAggregate.Id, "Joe Doe", Guid.NewGuid(), roleAggregate.IdIdentityServer, false);
+        var domainEvent = new RoleRemovedToUserDomainEvent(userAggregate.Id, "Joe Doe", Guid.NewGuid(), roleAggregate.Id, false);
 
         userAggregate.AddRole(roleAggregate.IdIdentityServer);
 
         var userModel = new Domain.Models.User
         {
-            Id = userAggregate.Id,
+            Id = userAggregate.IdentityProviderId,
             FirstName = "Joe",
             LastName = "Doe",
             DisplayName = "Joe Doe",
@@ -76,6 +76,7 @@ public class RemoveGroupToUserInMicrosoftGraphHandlerTest(Server<Program> server
         await userRepository.CreateAsync(userAggregate, CancellationToken.None);
 
         // Act
+        await this.WaitForSubscriptionsAsync();
         _ = pubsub.PublishAsync(domainEvent, CancellationToken.None);
 
         // Assert

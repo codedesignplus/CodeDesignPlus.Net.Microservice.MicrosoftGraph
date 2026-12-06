@@ -43,7 +43,7 @@ public class DeleteUserInMicrosoftGraphHandlerTest(Server<Program> server) : Con
 
         var userModel = new Domain.Models.User
         {
-            Id = userAggregate.Id,
+            Id = userAggregate.IdentityProviderId,
             FirstName = "Joe",
             LastName = "Doe",
             DisplayName = "Joe Doe",
@@ -64,20 +64,14 @@ public class DeleteUserInMicrosoftGraphHandlerTest(Server<Program> server) : Con
         await userRepository.CreateAsync(userAggregate, CancellationToken.None);
 
         // Act
+        await this.WaitForSubscriptionsAsync();
         _ = pubsub.PublishAsync(domainEvent, CancellationToken.None);
 
         // Assert
-        var user = await Retry(async () =>
-        {
-            var item = await userRepository.FindAsync<UserAggregate>(domainEvent.AggregateId, CancellationToken.None);
+        var deleted = await WaitUntilAsync(async () =>
+            !await userRepository.ExistsAsync<UserAggregate>(domainEvent.AggregateId, CancellationToken.None));
 
-            if (item != null)
-                return null;
-
-            return item;
-        });
-
-        Assert.Null(user);
+        Assert.True(deleted);
 
         this.IdentityServerMock.Verify(m => m.DeleteUserAsync(userModel.Id, It.IsAny<CancellationToken>()), Times.Once);
 

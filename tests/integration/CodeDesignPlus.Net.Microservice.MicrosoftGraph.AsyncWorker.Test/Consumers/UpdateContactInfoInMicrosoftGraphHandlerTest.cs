@@ -50,7 +50,7 @@ public class UpdateContactInfoInMicrosoftGraphHandlerTest(Server<Program> server
 
         var userModel = new Domain.Models.User
         {
-            Id = userAggregate.Id,
+            Id = userAggregate.IdentityProviderId,
             FirstName = "Joe",
             LastName = "Doe",
             DisplayName = "Joe Doe",
@@ -71,6 +71,7 @@ public class UpdateContactInfoInMicrosoftGraphHandlerTest(Server<Program> server
         await userRepository.CreateAsync(userAggregate, CancellationToken.None);
 
         // Act
+        await this.WaitForSubscriptionsAsync();
         _ = pubsub.PublishAsync(domainEvent, CancellationToken.None);
 
         // Assert
