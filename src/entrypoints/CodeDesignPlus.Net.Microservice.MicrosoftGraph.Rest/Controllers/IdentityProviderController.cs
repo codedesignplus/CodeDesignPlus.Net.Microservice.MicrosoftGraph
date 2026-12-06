@@ -61,6 +61,7 @@ public class IdentityProviderController(IMediator mediator, ILogger<IdentityProv
     /// <returns>The action Entra must take: continue with the sign-up or show the reason of the rejection.</returns>
     [HttpPost("OnAttributeCollectionSubmit")]
     [Description("Validar el formulario de registro de Entra")]
+    [ExcludeFromMcp]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -199,6 +200,7 @@ public class IdentityProviderController(IMediator mediator, ILogger<IdentityProv
     /// <returns>The claims Entra adds to the token.</returns>
     [HttpPost("TokenIssuance")]
     [Description("Agregar el identificador del usuario al token")]
+    [ExcludeFromMcp]
     [ProducesResponseType<TokenIssuanceResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
