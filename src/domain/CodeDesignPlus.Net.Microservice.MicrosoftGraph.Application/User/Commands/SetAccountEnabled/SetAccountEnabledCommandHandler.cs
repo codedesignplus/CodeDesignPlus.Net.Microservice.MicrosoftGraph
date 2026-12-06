@@ -12,7 +12,7 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Comman
 /// <param name="repository">El repositorio de usuarios.</param>
 /// <param name="identityServer">El proveedor de identidad.</param>
 /// <param name="cacheManager">La caché de usuarios.</param>
-public class SetAccountEnabledCommandHandler(IUserRepository repository, IIdentityServer identityServer, ICacheManager cacheManager) : IRequestHandler<SetAccountEnabledCommand>
+public class SetAccountEnabledCommandHandler(IUserRepository repository, IIdentityServer identityServer, ICacheManager cacheManager) : ICommandHandler<SetAccountEnabledCommand>
 {
     /// <summary>
     /// Cambia el estado de la cuenta.
@@ -20,7 +20,7 @@ public class SetAccountEnabledCommandHandler(IUserRepository repository, IIdenti
     /// <param name="request">El comando.</param>
     /// <param name="cancellationToken">Token de cancelación.</param>
     /// <returns>La tarea.</returns>
-    public async Task Handle(SetAccountEnabledCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(SetAccountEnabledCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -31,5 +31,7 @@ public class SetAccountEnabledCommandHandler(IUserRepository repository, IIdenti
         await identityServer.SetAccountEnabledAsync(user.IdentityProviderId, request.Enabled, cancellationToken);
 
         await cacheManager.RemoveAsync(user.IdentityProviderId.ToString());
+
+        return Unit.Value;
     }
 }

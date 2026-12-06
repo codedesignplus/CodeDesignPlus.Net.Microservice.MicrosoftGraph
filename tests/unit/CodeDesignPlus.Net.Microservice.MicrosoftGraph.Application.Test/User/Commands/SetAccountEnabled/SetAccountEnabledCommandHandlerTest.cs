@@ -36,7 +36,7 @@ public class SetAccountEnabledCommandHandlerTest
         var handler = new SetAccountEnabledCommandHandler(Mock.Of<IUserRepository>(), Mock.Of<IIdentityServer>(), Mock.Of<ICacheManager>());
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(new SetAccountEnabledCommand(Guid.NewGuid(), true), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(new SetAccountEnabledCommand(Guid.NewGuid(), true), CancellationToken.None));
 
         // Assert
         Assert.Equal(Errors.UserNotFound.GetCode(), exception.Code);

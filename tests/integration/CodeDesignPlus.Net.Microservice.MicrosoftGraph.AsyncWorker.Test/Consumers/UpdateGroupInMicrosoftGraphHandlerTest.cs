@@ -36,6 +36,7 @@ public class UpdateGroupInMicrosoftGraphHandlerTest(Server<Program> server) : Co
         await roleRepository.CreateAsync(roleAggregate, CancellationToken.None);
 
         // Act
+        await this.WaitForSubscriptionsAsync();
         _ = pubsub.PublishAsync(domainEvent, CancellationToken.None);
 
         // Assert

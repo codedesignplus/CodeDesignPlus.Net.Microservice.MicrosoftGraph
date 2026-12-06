@@ -2,9 +2,9 @@ using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.DataTransf
 
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Queries.GetByIdentityProviderId;
 
-public class GetByIdentityProviderIdHandler(IUserRepository repository, IMapper mapper, ICacheManager cacheManager) : IRequestHandler<GetByIdentityProviderIdQuery, UserDto>
+public class GetByIdentityProviderIdHandler(IUserRepository repository, IMapper mapper, ICacheManager cacheManager) : IQueryHandler<GetByIdentityProviderIdQuery, UserDto>
 {
-    public async Task<UserDto> Handle(GetByIdentityProviderIdQuery request, CancellationToken cancellationToken)
+    public async ValueTask<UserDto> Handle(GetByIdentityProviderIdQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

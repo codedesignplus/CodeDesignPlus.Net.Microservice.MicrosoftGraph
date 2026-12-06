@@ -1,14 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- The value objects of the user travel in the request bodies: their XML documentation reaches the OpenAPI documents and Scalar (Kappali pendings/785). -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Azure.Identity" Version="1.14.2" />
-    <PackageReference Include="CodeDesignPlus.Net.Exceptions" Version="1.0.0-beta.14161" />
-    <PackageReference Include="CodeDesignPlus.Net.Mongo" Version="1.0.0-beta.14161" /> 
-    <PackageReference Include="Microsoft.Graph" Version="5.87.0" /> 
+    <PackageReference Include="CodeDesignPlus.Net.Exceptions" Version="10.0.0-beta.178" />
+    <PackageReference Include="CodeDesignPlus.Net.Mongo" Version="10.0.0-beta.178" /> 
+    <PackageReference Include="Microsoft.Graph" Version="5.105.0" />
+    <!-- Microsoft.Graph 5.x still resolves Kiota 1.21.1, affected by GHSA-7j59-v9qr-6fq9 (fixed in 1.22.0). The whole Kiota family is pinned to the same patched version. -->
+    <PackageReference Include="Microsoft.Kiota.Abstractions" Version="1.22.2" />
+    <PackageReference Include="Microsoft.Kiota.Authentication.Azure" Version="1.22.2" />
+    <PackageReference Include="Microsoft.Kiota.Http.HttpClientLibrary" Version="1.22.2" />
+    <PackageReference Include="Microsoft.Kiota.Serialization.Form" Version="1.22.2" />
+    <PackageReference Include="Microsoft.Kiota.Serialization.Json" Version="1.22.2" />
+    <PackageReference Include="Microsoft.Kiota.Serialization.Multipart" Version="1.22.2" />
+    <PackageReference Include="Microsoft.Kiota.Serialization.Text" Version="1.22.2" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="DomainEvents/" />

@@ -2,9 +2,9 @@ using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Services;
 
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Commands.AddGroupToUser;
 
-public class AddGroupToUserCommandHandler(IUserRepository repository, IRoleRepository roleRepository, IIdentityServer identityServer, ICacheManager cacheManager) : IRequestHandler<AddGroupToUserCommand>
+public class AddGroupToUserCommandHandler(IUserRepository repository, IRoleRepository roleRepository, IIdentityServer identityServer, ICacheManager cacheManager) : ICommandHandler<AddGroupToUserCommand>
 {
-    public async Task Handle(AddGroupToUserCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(AddGroupToUserCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -36,8 +36,10 @@ public class AddGroupToUserCommandHandler(IUserRepository repository, IRoleRepos
         // Si el grupo ya estaba, el documento no cambio y lo que hay en cache sigue siendo lo que hay en la
         // base: invalidarla solo obligaria a releer para obtener lo mismo. Se deja como esta.
         if (!anadido)
-            return;
+            return Unit.Value;
 
         await cacheManager.RemoveAsync(user.IdentityProviderId.ToString());
+
+        return Unit.Value;
     }
 }

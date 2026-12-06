@@ -26,7 +26,7 @@ public class CreateGroupCommandHandlerTest
         var cancellationToken = CancellationToken.None;
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, cancellationToken));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, cancellationToken));
 
         Assert.Equal(Errors.InvalidRequest.GetMessage(), exception.Message);
         Assert.Equal(Errors.InvalidRequest.GetCode(), exception.Code);
@@ -44,7 +44,7 @@ public class CreateGroupCommandHandlerTest
             .ReturnsAsync(true);
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, cancellationToken));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, cancellationToken));
 
         Assert.Equal(Errors.RoleAlreadyExists.GetMessage(), exception.Message);
         Assert.Equal(Errors.RoleAlreadyExists.GetCode(), exception.Code);
@@ -68,7 +68,7 @@ public class CreateGroupCommandHandlerTest
             .ReturnsAsync(group);
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, cancellationToken));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, cancellationToken));
 
         Assert.Equal(Errors.GroupAlreadyExistsInIdentityServer.GetMessage(), exception.Message);
         Assert.Equal(Errors.GroupAlreadyExistsInIdentityServer.GetCode(), exception.Code);

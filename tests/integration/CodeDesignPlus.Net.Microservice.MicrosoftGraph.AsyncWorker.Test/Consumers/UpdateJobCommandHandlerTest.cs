@@ -50,7 +50,7 @@ public class UpdateJobCommandHandlerTest(Server<Program> server) : ConsumerServe
 
         var userModel = new Domain.Models.User
         {
-            Id = userAggregate.Id,
+            Id = userAggregate.IdentityProviderId,
             FirstName = "Joe",
             LastName = "Doe",
             DisplayName = "Joe Doe",
@@ -71,6 +71,7 @@ public class UpdateJobCommandHandlerTest(Server<Program> server) : ConsumerServe
         await userRepository.CreateAsync(userAggregate, CancellationToken.None);
 
         // Act
+        await this.WaitForSubscriptionsAsync();
         _ = pubsub.PublishAsync(domainEvent, CancellationToken.None);
 
         // Assert

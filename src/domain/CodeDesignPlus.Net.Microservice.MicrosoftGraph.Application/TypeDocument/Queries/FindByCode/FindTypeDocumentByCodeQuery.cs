@@ -5,4 +5,4 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.TypeDocumen
 /// pais (pendings/663).
 /// </summary>
 /// <param name="Code">The code chosen in the sign-up form; in Colombia, the DIAN code, e.g. "13".</param>
-public record FindTypeDocumentByCodeQuery(string Code) : IRequest<DocumentType?>;
+public record FindTypeDocumentByCodeQuery(string Code) : IQuery<DocumentType?>;

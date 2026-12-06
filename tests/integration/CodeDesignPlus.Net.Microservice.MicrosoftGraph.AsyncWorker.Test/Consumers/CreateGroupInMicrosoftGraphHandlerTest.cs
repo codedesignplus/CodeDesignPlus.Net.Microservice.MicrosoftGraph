@@ -33,6 +33,7 @@ public class CreateGroupInMicrosoftGraphHandlerTest(Server<Program> server) : Co
             .ReturnsAsync(group);
 
         // Act
+        await this.WaitForSubscriptionsAsync();
         _ = pubsub.PublishAsync(domainEvent, CancellationToken.None);
 
         // Assert

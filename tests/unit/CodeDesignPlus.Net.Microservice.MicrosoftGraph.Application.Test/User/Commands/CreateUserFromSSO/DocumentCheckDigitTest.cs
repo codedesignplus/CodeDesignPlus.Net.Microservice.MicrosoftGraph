@@ -33,7 +33,7 @@ public class DocumentCheckDigitTest
         var handler = new CreateUserFromSSOCommandHandler(repository.Object, Configured);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(command, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(command, CancellationToken.None));
 
         // Assert
         Assert.Equal(expectedCode, exception.Code);

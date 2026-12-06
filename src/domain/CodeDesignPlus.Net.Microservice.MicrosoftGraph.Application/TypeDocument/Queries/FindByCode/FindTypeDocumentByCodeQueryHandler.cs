@@ -5,13 +5,13 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.TypeDocumen
 /// <summary>
 /// Devuelve el tipo de documento del pais con ese codigo, o <c>null</c> si no existe.
 /// </summary>
-public class FindTypeDocumentByCodeQueryHandler(ITypeDocumentCatalog catalog) : IRequestHandler<FindTypeDocumentByCodeQuery, DocumentType?>
+public class FindTypeDocumentByCodeQueryHandler(ITypeDocumentCatalog catalog) : IQueryHandler<FindTypeDocumentByCodeQuery, DocumentType?>
 {
     /// <inheritdoc/>
-    public Task<DocumentType?> Handle(FindTypeDocumentByCodeQuery request, CancellationToken cancellationToken)
+    public ValueTask<DocumentType?> Handle(FindTypeDocumentByCodeQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
-        return Task.FromResult(catalog.FindByCode(request.Code));
+        return ValueTask.FromResult(catalog.FindByCode(request.Code));
     }
 }

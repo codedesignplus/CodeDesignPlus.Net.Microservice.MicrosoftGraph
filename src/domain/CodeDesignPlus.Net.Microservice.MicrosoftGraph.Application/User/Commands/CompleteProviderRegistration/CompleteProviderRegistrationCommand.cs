@@ -1,6 +1,6 @@
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Commands.CompleteProviderRegistration;
 
-public record CompleteProviderRegistrationCommand(string Email, Guid IdentityProviderId) : IRequest<Guid>;
+public record CompleteProviderRegistrationCommand(string Email, Guid IdentityProviderId) : ICommand<Guid>;
 
 public class Validator : AbstractValidator<CompleteProviderRegistrationCommand>
 {

@@ -6,11 +6,11 @@ using Microsoft.Extensions.Options;
 
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Commands.CreateUser;
 
-public class CreateUserCommandHandler(IUserRepository repository, IMapper mapper, IIdentityServer identityServer, IPubSub pubSub, IVaultTransit vaultTransit, IOptions<VaultOptions> options) : IRequestHandler<CreateUserCommand>
+public class CreateUserCommandHandler(IUserRepository repository, IMapper mapper, IIdentityServer identityServer, IPubSub pubSub, IVaultTransit vaultTransit, IOptions<VaultOptions> options) : ICommandHandler<CreateUserCommand>
 {
     private const string KEY_SECRET_CONTEXT = "vault_transit_password_temp";
 
-    public async Task Handle(CreateUserCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -30,6 +30,8 @@ public class CreateUserCommandHandler(IUserRepository repository, IMapper mapper
         await repository.CreateAsync(userAggregate, cancellationToken);
 
         await pubSub.PublishAsync(userAggregate.GetAndClearEvents(), cancellationToken);
+
+        return Unit.Value;
     }
 
     private async Task<(string password, string key, string ciphertext)> GeneratePasswordAsync()

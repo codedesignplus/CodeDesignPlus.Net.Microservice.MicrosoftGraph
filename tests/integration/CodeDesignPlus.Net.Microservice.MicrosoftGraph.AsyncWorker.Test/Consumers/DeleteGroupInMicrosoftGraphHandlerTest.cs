@@ -37,23 +37,15 @@ public class DeleteGroupInMicrosoftGraphHandlerTest(Server<Program> server) : Co
         await roleRepository.CreateAsync(roleAggregate, CancellationToken.None);
 
         // Act
+        await this.WaitForSubscriptionsAsync();
         _ = pubsub.PublishAsync(domainEvent, CancellationToken.None);
 
         // Assert
-        var role = await Retry(async () => {
-            var item = await roleRepository.FindAsync<RoleAggregate>(domainEvent.AggregateId, CancellationToken.None);
+        // The handler deletes the group in the identity provider and then the local role.
+        var deleted = await WaitUntilAsync(async () =>
+            !await roleRepository.ExistsAsync<RoleAggregate>(domainEvent.AggregateId, CancellationToken.None));
 
-            if(item.Name != domainEvent.Name)
-                return null;
-
-            return item;
-        });
-
-        Assert.NotNull(role);
-        Assert.Equal(domainEvent.Name, role.Name);
-        Assert.Equal(domainEvent.Description, role.Description);
-        Assert.Equal(domainEvent.IsActive, role.IsActive);
-        Assert.Equal(group.Id, role.IdIdentityServer);
+        Assert.True(deleted);
 
         this.IdentityServerMock.Verify(m => m.DeleteGroupAsync(group.Id, It.IsAny<CancellationToken>()), Times.Once);
     }

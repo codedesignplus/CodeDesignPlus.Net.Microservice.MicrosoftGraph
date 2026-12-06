@@ -7,7 +7,7 @@ using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Models;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Services;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.ValueObjects;
 using FluentValidation;
-using MediatR;
+using Mediator;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using ApplicationErrors = CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.Errors;
@@ -118,7 +118,7 @@ public class EnsureUserFromIdentityProviderCommandHandlerTest
         this.TheDirectoryHas(new SignUpProfile(identity, "acme@fake.com", "Acme", "SAS", null, "+573105550131", "31", "900765432"));
 
         // Act
-        var exception = await Assert.ThrowsAsync<ValidationException>(() => handler.Handle(new EnsureUserFromIdentityProviderCommand(identity, "acme@fake.com"), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<ValidationException>(async () => await handler.Handle(new EnsureUserFromIdentityProviderCommand(identity, "acme@fake.com"), CancellationToken.None));
 
         // Assert
         var failure = Assert.Single(exception.Errors);
@@ -137,7 +137,7 @@ public class EnsureUserFromIdentityProviderCommandHandlerTest
         repository.Setup(x => x.ExistsAsync("joe@fake.com", It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         // Act
-        var exception = await Assert.ThrowsAsync<ValidationException>(() => handler.Handle(new EnsureUserFromIdentityProviderCommand(identity, "joe@fake.com"), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<ValidationException>(async () => await handler.Handle(new EnsureUserFromIdentityProviderCommand(identity, "joe@fake.com"), CancellationToken.None));
 
         // Assert
         var failure = Assert.Single(exception.Errors);
@@ -154,7 +154,7 @@ public class EnsureUserFromIdentityProviderCommandHandlerTest
         this.TheDirectoryHas(new SignUpProfile(identity, "joe@fake.com", "Joe", "Doe", null, "+573105550131", null, "1023456781"));
 
         // Act
-        var exception = await Assert.ThrowsAsync<ValidationException>(() => handler.Handle(new EnsureUserFromIdentityProviderCommand(identity, "joe@fake.com"), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<ValidationException>(async () => await handler.Handle(new EnsureUserFromIdentityProviderCommand(identity, "joe@fake.com"), CancellationToken.None));
 
         // Assert
         Assert.Equal(ApplicationErrors.DocumentTypeIsRequired.Code, Assert.Single(exception.Errors).ErrorCode);
@@ -167,7 +167,7 @@ public class EnsureUserFromIdentityProviderCommandHandlerTest
         identityServer.Setup(x => x.GetSignUpProfileAsync(identity, It.IsAny<CancellationToken>())).ReturnsAsync((SignUpProfile?)null);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(new EnsureUserFromIdentityProviderCommand(identity, "joe@fake.com"), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(new EnsureUserFromIdentityProviderCommand(identity, "joe@fake.com"), CancellationToken.None));
 
         // Assert
         Assert.Equal(ApplicationErrors.UserNotExistInIdentityServer.Code, exception.Code);

@@ -1,5 +1,6 @@
+using System.ComponentModel;
 using CodeDesignPlus.Net.Exceptions.Guards;
-using CodeDesignPlus.Net.Microservice.Commons.EntryPoints.Rest.Swagger;
+using CodeDesignPlus.Net.Microservice.Commons.EntryPoints.Rest.OpenApi;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.TypeDocument.DataTransferObjects;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.TypeDocument.Queries.GetAll;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Commands.CreateUserFromSSO;
@@ -16,32 +17,51 @@ using ApplicationErrors = CodeDesignPlus.Net.Microservice.MicrosoftGraph.Applica
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.Controllers;
 
 /// <summary>
-/// Provides API endpoints for Microsoft Entra External ID user flows (CIAM).
+/// Identity provider: the sign-up of new users, both from the sign-up page of Microsoft Entra External ID and from the
+/// native sign-up of the mobile app, and the claims Entra adds to the token.
 /// </summary>
+/// <remarks>
+/// <c>OnAttributeCollectionSubmit</c> and <c>TokenIssuance</c> are called by Entra, as custom authentication extensions.
+/// <c>ValidateSignUp</c> and <c>DocumentTypes</c> are called without a token by the sign-up form of the mobile app and
+/// have a limit of requests per IP address.
+/// </remarks>
+/// <param name="mediator">Mediator instance for sending commands and queries.</param>
+/// <param name="logger">The logger.</param>
 [Route("api/[controller]")]
 [ApiController]
+[Description("Registro de usuarios en el proveedor de identidad")]
 public class IdentityProviderController(IMediator mediator, ILogger<IdentityProviderController> logger) : ControllerBase
 {
+    // Notas internas (no salen en la documentacion para clientes):
+    // - El tipo de documento llega como el codigo que eligio la persona en la lista del registro (atributo
+    //   extension_..._DocumentType; en Colombia, el codigo DIAN) y se resuelve contra los tipos sembrados del pais, los
+    //   mismos de ms-catalogs: la factura electronica lleva el tipo y el numero del adquiriente y la DIAN no admite uno por
+    //   defecto (pendings/663).
+    // - Un numero que no cumple el formato de su tipo no corta el registro: se responde showValidationError, en el idioma
+    //   del formulario (authenticationContext.client.locale). Cualquier otro dato que no pase corta el registro con el
+    //   error estandar.
+    // - Las reglas son las mismas de ValidateSignUp y del alta justo a tiempo en TokenIssuance (ISignUpValidation,
+    //   pendings/775).
+
     /// <summary>
-    /// Receives user attributes from an Entra External ID sign-up flow and creates the user aggregate synchronously.
+    /// Validates the sign-up form of Entra
     /// </summary>
     /// <remarks>
-    /// El tipo de documento llega como el codigo que eligio la persona en la lista desplegable del registro (atributo
-    /// <c>extension_..._DocumentType</c>; en Colombia, el codigo DIAN) y se resuelve contra los tipos sembrados del pais,
-    /// los mismos de ms-catalogs: la factura electronica lleva el tipo y el numero del adquiriente y la DIAN no admite uno
-    /// por defecto (pendings/663).
+    /// Called by Microsoft Entra External ID when a person submits the sign-up form (the <c>OnAttributeCollectionSubmit</c>
+    /// event). It validates the attributes and creates the user in the platform.
     /// <para>
-    /// Un número que no cumple el formato de su tipo (el guion y el dígito de verificación) no corta el registro con un
-    /// error: se responde con <c>showValidationError</c>, que es como Entra pinta el motivo junto al campo y deja
-    /// corregirlo. El motivo sale en el idioma del formulario (<c>authenticationContext.client.locale</c>). Cualquier otro
-    /// dato que no pase corta el registro con el error estándar, como siempre.
-    /// </para>
-    /// <para>
-    /// Las reglas son las mismas de <c>ValidateSignUp</c> y del alta justo a tiempo en <c>TokenIssuance</c>
-    /// (<see cref="ISignUpValidation"/>, pendings/775).
+    /// The document type is the code the person chose in the form; in Colombia, the code of the DIAN. When the only
+    /// problem is the format of the document number (for example, a tax ID without its check digit), the answer is a
+    /// <c>showValidationError</c> action, so Entra shows the reason next to the field, in the language of the form, and
+    /// lets the person correct it. Any other invalid attribute stops the sign-up with an error.
     /// </para>
     /// </remarks>
+    /// <param name="request">The event Entra sends.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The action Entra must take: continue with the sign-up or show the reason of the rejection.</returns>
     [HttpPost("OnAttributeCollectionSubmit")]
+    [Description("Validar el formulario de registro de Entra")]
+    [ExcludeFromMcp]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -100,22 +120,29 @@ public class IdentityProviderController(IMediator mediator, ILogger<IdentityProv
         return true;
     }
 
+    // Nota interna: con la API nativa de Entra no se ejecuta OnAttributeCollectionSubmit, por eso la app pregunta aqui
+    // antes de enviar los atributos (pendings/775). No dice si el correo ya tiene cuenta: sin sesion serviria para
+    // averiguarlo; eso lo responde Entra (user_already_exists) en el primer paso del registro nativo.
+
     /// <summary>
-    /// Valida, sin sesión, los datos que la app móvil va a enviar a Entra en el registro nativo.
+    /// Validates the sign-up data
     /// </summary>
     /// <remarks>
-    /// Con la API de autenticación nativa de Entra External ID no se ejecuta <c>OnAttributeCollectionSubmit</c>, así que la
-    /// app pregunta aquí antes de enviar los atributos para pintar cada error junto a su campo (pendings/775). Aplica las
-    /// mismas reglas que el registro alojado salvo una: no dice si el correo ya tiene cuenta, porque sin sesión serviría para
-    /// averiguarlo; eso lo responde Entra (<c>user_already_exists</c>) en el primer paso del registro nativo. Responde 204 si
-    /// todo pasa y, si no, 400 con <c>invalid_params</c>: un elemento por dato, con el campo (<c>name</c>), el motivo en el
-    /// idioma de <c>Accept-Language</c> (<c>reason</c>) y el código del catálogo (<c>code</c>). Tiene límite de peticiones
-    /// por IP.
+    /// Checks, without a token, the data a person is about to send in the native sign-up of the mobile app, so the form
+    /// can show each problem next to its field before calling Entra. The rules are the same as in the sign-up page, except
+    /// one: it does not tell whether the email address already has an account; Entra answers that in the first step of
+    /// the sign-up.
+    /// <para>
+    /// When some data is invalid, the answer is a 400 with <c>invalid_params</c>: one item per field, with the field
+    /// (<c>name</c>), the reason in the language of <c>Accept-Language</c> (<c>reason</c>) and the error code
+    /// (<c>code</c>). It has a limit of requests per IP address.
+    /// </para>
     /// </remarks>
     /// <param name="request">The sign-up data.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content) when the data passes.</returns>
+    /// <returns>The data is valid.</returns>
     [HttpPost("ValidateSignUp")]
+    [Description("Validar los datos de registro")]
     [AllowAnonymous]
     [ExcludeFromMcp]
     [EnableRateLimiting(SignUpRateLimitOptions.Policy)]
@@ -134,15 +161,17 @@ public class IdentityProviderController(IMediator mediator, ILogger<IdentityProv
     }
 
     /// <summary>
-    /// Devuelve, sin sesión, los tipos de documento que acepta el registro, para que el formulario de la app no los lleve escritos.
+    /// Lists the document types of the sign-up
     /// </summary>
     /// <remarks>
-    /// Es la lista del país del despliegue contra la que se resuelve el registro (pendings/663 y 775), en el orden en que está
-    /// sembrada. El nombre sale como está sembrado: el fichero del país no trae traducciones. Tiene límite de peticiones por IP.
+    /// Returns, without a token, the identity document types the sign-up accepts, so the form does not need its own list.
+    /// They are the types of the country, in the order of its official table; the names are not translated. It has a
+    /// limit of requests per IP address.
     /// </remarks>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The document types: id, code, name and abbreviation.</returns>
+    /// <returns>The document types.</returns>
     [HttpGet("DocumentTypes")]
+    [Description("Consultar los tipos de documento del registro")]
     [AllowAnonymous]
     [ExcludeFromMcp]
     [EnableRateLimiting(SignUpRateLimitOptions.Policy)]
@@ -155,16 +184,24 @@ public class IdentityProviderController(IMediator mediator, ILogger<IdentityProv
         return Ok(types);
     }
 
+    // Nota interna: el registro nativo de la app movil no pasa por OnAttributeCollectionSubmit, asi que su usuario se crea
+    // aqui con lo que guardo el directorio (pendings/775). Para la web no cambia nada: su usuario ya existe al llegar el token.
+
     /// <summary>
-    /// Handles the custom claims provider token issuance event. Ensures the user exists (creating it just in time from the
-    /// directory when the sign-up did not), completes the provider registration and emits the <c>userId</c> claim.
+    /// Adds the user identifier to the token
     /// </summary>
     /// <remarks>
-    /// El registro nativo de la app móvil no pasa por <c>OnAttributeCollectionSubmit</c>, así que su usuario se crea aquí con lo
-    /// que guardó el directorio (pendings/775). Para la web no cambia nada: su usuario ya existe al llegar el token.
+    /// Called by Microsoft Entra External ID before it issues a token (the <c>OnTokenIssuanceStart</c> event, as a custom
+    /// claims provider). It makes sure the user exists in the platform, creating it from the directory when the sign-up
+    /// did not, and answers with the <c>userId</c> claim: the identifier of the user in the platform.
     /// </remarks>
+    /// <param name="request">The event Entra sends.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The claims Entra adds to the token.</returns>
     [HttpPost("TokenIssuance")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [Description("Agregar el identificador del usuario al token")]
+    [ExcludeFromMcp]
+    [ProducesResponseType<TokenIssuanceResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ProblemDetails))]

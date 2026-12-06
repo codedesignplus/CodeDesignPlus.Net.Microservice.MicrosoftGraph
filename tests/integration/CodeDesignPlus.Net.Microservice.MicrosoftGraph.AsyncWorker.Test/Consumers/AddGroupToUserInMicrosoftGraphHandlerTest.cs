@@ -40,11 +40,11 @@ public class AddGroupToUserInMicrosoftGraphHandlerTest(Server<Program> server) :
         var userRepository = this.Services.GetRequiredService<IUserRepository>();
         var roleRepository = this.Services.GetRequiredService<IRoleRepository>();
         var pubsub = this.Services.GetRequiredService<IPubSub>();
-        var domainEvent = new RoleAddedToUserDomainEvent(userAggregate.Id, "Joe Doe", Guid.NewGuid(), roleAggregate.IdIdentityServer);
+        var domainEvent = new RoleAddedToUserDomainEvent(userAggregate.Id, "Joe Doe", Guid.NewGuid(), roleAggregate.Id);
 
         var userModel = new Domain.Models.User
         {
-            Id = userAggregate.Id,
+            Id = userAggregate.IdentityProviderId,
             FirstName = "Joe",
             LastName = "Doe",
             DisplayName = "Joe Doe",
@@ -74,6 +74,7 @@ public class AddGroupToUserInMicrosoftGraphHandlerTest(Server<Program> server) :
         await roleRepository.CreateAsync(roleAggregate, CancellationToken.None);
 
         // Act
+        await this.WaitForSubscriptionsAsync();
         _ = pubsub.PublishAsync(domainEvent, CancellationToken.None);
 
         // Assert
