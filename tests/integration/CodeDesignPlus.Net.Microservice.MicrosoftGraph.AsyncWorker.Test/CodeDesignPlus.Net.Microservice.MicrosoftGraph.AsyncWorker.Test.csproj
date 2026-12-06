@@ -11,15 +11,9 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="CodeDesignPlus.Net.xUnit.Microservice" Version="10.0.0-beta.138" />
+    <PackageReference Include="CodeDesignPlus.Net.xUnit.Microservice" Version="10.0.0-beta.178" />
     <PackageReference Include="Ductus.FluentDocker.XUnit" Version="2.85.0" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
-    <!--
-      CodeDesignPlus.Net.Generator reaches the output folder through the Application project, and Mapster loads it the
-      first time it reads the attributes of a generated type. Every test class boots a new host in the same process,
-      and the event handler scan of the next host calls GetTypes() on that assembly, which needs Roslyn to resolve.
-    -->
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
