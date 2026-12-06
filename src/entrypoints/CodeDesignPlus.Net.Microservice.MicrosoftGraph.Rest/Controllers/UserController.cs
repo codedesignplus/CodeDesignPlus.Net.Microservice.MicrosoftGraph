@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.AspNetCore.Authorization;
 
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.Controllers;
@@ -12,6 +13,7 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.Controllers;
 /// <param name="mapper">Mapper instance for mapping between DTOs and commands/queries.</param>
 [Route("api/[controller]")]
 [ApiController]
+[Description("Usuarios del directorio de identidad")]
 public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
 {
     /// <summary>
@@ -25,6 +27,7 @@ public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The user was created.</returns>
     [HttpPost]
+    [Description("Crear un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreateUser([FromBody] CreateUserDto data, CancellationToken cancellationToken)
     {
@@ -44,6 +47,7 @@ public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The profile was updated.</returns>
     [HttpPut("{id}")]
+    [Description("Actualizar el perfil de un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateProfile(Guid id, [FromBody] UpdateProfileDto data, CancellationToken cancellationToken)
     {
@@ -65,6 +69,7 @@ public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The identity was updated.</returns>
     [HttpPatch("{id}/identity")]
+    [Description("Actualizar la identidad de un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateIdentity(Guid id, [FromBody] UpdateIdentityDto data, CancellationToken cancellationToken)
     {
@@ -86,6 +91,7 @@ public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The contact information was updated.</returns>
     [HttpPatch("{id}/contact")]
+    [Description("Actualizar la información de contacto de un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateContact(Guid id, [FromBody] UpdateContactInfoDto data, CancellationToken cancellationToken)
     {
@@ -107,6 +113,7 @@ public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The job information was updated.</returns>
     [HttpPatch("{id}/job")]
+    [Description("Actualizar la información laboral de un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateJob(Guid id, [FromBody] UpdateJobDto data, CancellationToken cancellationToken)
     {
@@ -128,6 +135,7 @@ public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The user was deleted.</returns>
     [HttpDelete("{id}")]
+    [Description("Eliminar un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteUser(Guid id, [FromBody] DeleteUserDto data, CancellationToken cancellationToken)
     {
@@ -149,6 +157,7 @@ public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The user belongs to the group.</returns>
     [HttpPost("{id}/group")]
+    [Description("Agregar un usuario a un grupo")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> AddGroup(Guid id, [FromBody] AddGroupToUserDto data, CancellationToken cancellationToken)
     {
@@ -170,6 +179,7 @@ public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The user no longer belongs to the group.</returns>
     [HttpDelete("{id}/group")]
+    [Description("Quitar un usuario de un grupo")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> RemoveGroup(Guid id, [FromBody] RemoveGroupToUserDto data, CancellationToken cancellationToken)
     {

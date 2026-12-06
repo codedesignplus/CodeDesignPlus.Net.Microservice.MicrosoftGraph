@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CodeDesignPlus.Net.Exceptions.Guards;
 using CodeDesignPlus.Net.Microservice.Commons.EntryPoints.Rest.OpenApi;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.TypeDocument.DataTransferObjects;
@@ -28,6 +29,7 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.Controllers;
 /// <param name="logger">The logger.</param>
 [Route("api/[controller]")]
 [ApiController]
+[Description("Registro de usuarios en el proveedor de identidad")]
 public class IdentityProviderController(IMediator mediator, ILogger<IdentityProviderController> logger) : ControllerBase
 {
     // Notas internas (no salen en la documentacion para clientes):
@@ -58,6 +60,7 @@ public class IdentityProviderController(IMediator mediator, ILogger<IdentityProv
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The action Entra must take: continue with the sign-up or show the reason of the rejection.</returns>
     [HttpPost("OnAttributeCollectionSubmit")]
+    [Description("Validar el formulario de registro de Entra")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -138,6 +141,7 @@ public class IdentityProviderController(IMediator mediator, ILogger<IdentityProv
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The data is valid.</returns>
     [HttpPost("ValidateSignUp")]
+    [Description("Validar los datos de registro")]
     [AllowAnonymous]
     [ExcludeFromMcp]
     [EnableRateLimiting(SignUpRateLimitOptions.Policy)]
@@ -166,6 +170,7 @@ public class IdentityProviderController(IMediator mediator, ILogger<IdentityProv
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The document types.</returns>
     [HttpGet("DocumentTypes")]
+    [Description("Consultar los tipos de documento del registro")]
     [AllowAnonymous]
     [ExcludeFromMcp]
     [EnableRateLimiting(SignUpRateLimitOptions.Policy)]
@@ -193,6 +198,7 @@ public class IdentityProviderController(IMediator mediator, ILogger<IdentityProv
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The claims Entra adds to the token.</returns>
     [HttpPost("TokenIssuance")]
+    [Description("Agregar el identificador del usuario al token")]
     [ProducesResponseType<TokenIssuanceResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CodeDesignPlus.Net.Security.Abstractions;
 
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.Controllers;
@@ -14,6 +15,7 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.Controllers;
 /// <param name="mapper">Mapper instance for mapping between DTOs and commands/queries.</param>
 [Route("api/[controller]")]
 [ApiController]
+[Description("Grupos del directorio de identidad")]
 public class GroupController(IMediator mediator, IMapper mapper) : ControllerBase
 {
     /// <summary>
@@ -26,6 +28,7 @@ public class GroupController(IMediator mediator, IMapper mapper) : ControllerBas
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The group was created.</returns>
     [HttpPost]
+    [Description("Crear un grupo")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreateGroup([FromBody] CreateGroupDto data, CancellationToken cancellationToken)
     {
@@ -45,6 +48,7 @@ public class GroupController(IMediator mediator, IMapper mapper) : ControllerBas
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The group was updated.</returns>
     [HttpPut("{id}")]
+    [Description("Actualizar un grupo")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateGroup(Guid id, [FromBody] UpdateProfileDto data, CancellationToken cancellationToken)
     {
@@ -66,6 +70,7 @@ public class GroupController(IMediator mediator, IMapper mapper) : ControllerBas
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The group was deleted.</returns>
     [HttpDelete("{id}")]
+    [Description("Eliminar un grupo")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteGroup(Guid id, [FromBody] DeleteGroupDto data, CancellationToken cancellationToken)
     {
