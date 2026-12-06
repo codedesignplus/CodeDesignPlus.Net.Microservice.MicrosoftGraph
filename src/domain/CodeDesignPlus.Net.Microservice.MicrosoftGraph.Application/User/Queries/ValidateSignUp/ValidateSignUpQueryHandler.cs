@@ -6,13 +6,13 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Querie
 /// Devuelve el resultado de validar el registro sin lanzar: cada entrada decide cómo responderlo.
 /// </summary>
 /// <param name="validation">The sign-up rules.</param>
-public class ValidateSignUpQueryHandler(ISignUpValidation validation) : IRequestHandler<ValidateSignUpQuery, SignUpValidationResult>
+public class ValidateSignUpQueryHandler(ISignUpValidation validation) : IQueryHandler<ValidateSignUpQuery, SignUpValidationResult>
 {
     /// <inheritdoc/>
-    public Task<SignUpValidationResult> Handle(ValidateSignUpQuery request, CancellationToken cancellationToken)
+    public ValueTask<SignUpValidationResult> Handle(ValidateSignUpQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
-        return validation.ValidateAsync(request.Data, request.CheckEmailIsTaken, cancellationToken);
+        return new ValueTask<SignUpValidationResult>(validation.ValidateAsync(request.Data, request.CheckEmailIsTaken, cancellationToken));
     }
 }

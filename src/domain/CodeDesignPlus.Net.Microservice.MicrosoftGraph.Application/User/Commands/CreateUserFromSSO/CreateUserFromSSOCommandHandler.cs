@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Commands.CreateUserFromSSO;
 
-public class CreateUserFromSSOCommandHandler(IUserRepository repository, IOptions<UserDocumentOptions> documentOptions) : IRequestHandler<CreateUserFromSSOCommand, Guid>
+public class CreateUserFromSSOCommandHandler(IUserRepository repository, IOptions<UserDocumentOptions> documentOptions) : ICommandHandler<CreateUserFromSSOCommand, Guid>
 {
-    public async Task<Guid> Handle(CreateUserFromSSOCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Guid> Handle(CreateUserFromSSOCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

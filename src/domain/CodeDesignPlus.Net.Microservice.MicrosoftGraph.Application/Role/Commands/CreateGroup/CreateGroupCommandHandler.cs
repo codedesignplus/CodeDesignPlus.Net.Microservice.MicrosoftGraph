@@ -2,9 +2,9 @@ using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Services;
 
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.Role.Commands.CreateGroup;
 
-public class CreateGroupCommandHandler(IRoleRepository repository, IMapper mapper, IIdentityServer identityServer) : IRequestHandler<CreateGroupCommand>
+public class CreateGroupCommandHandler(IRoleRepository repository, IMapper mapper, IIdentityServer identityServer) : ICommandHandler<CreateGroupCommand>
 {
-    public async Task Handle(CreateGroupCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(CreateGroupCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -21,5 +21,7 @@ public class CreateGroupCommandHandler(IRoleRepository repository, IMapper mappe
         var role = RoleAggregate.Create(request.Id, group.Id, request.Name, request.Description, request.IsActive);
 
         await repository.CreateAsync(role, cancellationToken);
+
+        return Unit.Value;
     }
 }

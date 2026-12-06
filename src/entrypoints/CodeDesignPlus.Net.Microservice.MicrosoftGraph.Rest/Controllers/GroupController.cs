@@ -4,8 +4,12 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.Controllers;
 
 
 /// <summary>
-/// Controller for managing Azure AD Groups.
+/// Groups: each role of the platform has a group in the identity directory (Microsoft Entra External ID), and the users
+/// with that role belong to it.
 /// </summary>
+/// <remarks>
+/// A group is identified by the identifier of its role in the roles catalog, which is the same in every environment.
+/// </remarks>
 /// <param name="mediator">Mediator instance for sending commands and queries.</param>
 /// <param name="mapper">Mapper instance for mapping between DTOs and commands/queries.</param>
 [Route("api/[controller]")]
@@ -13,12 +17,16 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.Controllers;
 public class GroupController(IMediator mediator, IMapper mapper) : ControllerBase
 {
     /// <summary>
-    /// Create a new Group.
+    /// Creates a group
     /// </summary>
-    /// <param name="data">Data for creating the Graph.</param>
+    /// <remarks>
+    /// Creates the group of a role in the directory, with the identifier of the role as its key.
+    /// </remarks>
+    /// <param name="data">The group.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The group was created.</returns>
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreateGroup([FromBody] CreateGroupDto data, CancellationToken cancellationToken)
     {
         await mediator.Send(mapper.Map<CreateGroupCommand>(data), cancellationToken);
@@ -27,13 +35,17 @@ public class GroupController(IMediator mediator, IMapper mapper) : ControllerBas
     }
 
     /// <summary>
-    /// Update an existing profile in Azure AD.
+    /// Updates a group
     /// </summary>
-    /// <param name="id">The unique identifier of the identity.</param>
-    /// <param name="data">Data for updating the Graph.</param>
+    /// <remarks>
+    /// Changes the data of the group of a role in the directory.
+    /// </remarks>
+    /// <param name="id">The identifier of the role in the roles catalog.</param>
+    /// <param name="data">The new data.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The group was updated.</returns>
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateGroup(Guid id, [FromBody] UpdateProfileDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -44,13 +56,17 @@ public class GroupController(IMediator mediator, IMapper mapper) : ControllerBas
     }
 
     /// <summary>
-    /// Delete an existing Group in Azure AD.
+    /// Deletes a group
     /// </summary>
-    /// <param name="id">The unique identifier of the identity.</param>
-    /// <param name="data">Data for updating the Graph.</param>
+    /// <remarks>
+    /// Deletes the group of a role from the directory. Its users keep their accounts.
+    /// </remarks>
+    /// <param name="id">The identifier of the role in the roles catalog.</param>
+    /// <param name="data">The group to delete.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The group was deleted.</returns>
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteGroup(Guid id, [FromBody] DeleteGroupDto data, CancellationToken cancellationToken)
     {
         data.Id = id;

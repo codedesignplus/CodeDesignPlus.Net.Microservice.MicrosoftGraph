@@ -3,8 +3,11 @@ using Microsoft.AspNetCore.Authorization;
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.Controllers;
 
 /// <summary>
-/// Controller for managing Azure AD users.
+/// Users: the accounts people sign in to the platform with, in the identity directory (Microsoft Entra External ID).
 /// </summary>
+/// <remarks>
+/// A user is identified by its identifier in the platform, not by the one of the directory.
+/// </remarks>
 /// <param name="mediator">Mediator instance for sending commands and queries.</param>
 /// <param name="mapper">Mapper instance for mapping between DTOs and commands/queries.</param>
 [Route("api/[controller]")]
@@ -12,12 +15,17 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Rest.Controllers;
 public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
 {
     /// <summary>
-    /// Create a new user.
+    /// Creates a user
     /// </summary>
-    /// <param name="data">Data for creating the Graph.</param>
+    /// <remarks>
+    /// Creates the account in the directory with a temporary password. The email address must not belong to another
+    /// user.
+    /// </remarks>
+    /// <param name="data">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The user was created.</returns>
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreateUser([FromBody] CreateUserDto data, CancellationToken cancellationToken)
     {
         await mediator.Send(mapper.Map<CreateUserCommand>(data), cancellationToken);
@@ -26,13 +34,17 @@ public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
     }
 
     /// <summary>
-    /// Update an existing profile in Azure AD.
+    /// Updates the profile of a user
     /// </summary>
-    /// <param name="id">The unique identifier of the identity.</param>
-    /// <param name="data">Data for updating the Graph.</param>
+    /// <remarks>
+    /// Replaces the identity, the contact information and the job information of the user in the directory.
+    /// </remarks>
+    /// <param name="id">The identifier of the user in the platform.</param>
+    /// <param name="data">The new profile.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The profile was updated.</returns>
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateProfile(Guid id, [FromBody] UpdateProfileDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -43,13 +55,17 @@ public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
     }
 
     /// <summary>
-    /// Update the identity information of an existing user in Azure AD.
+    /// Updates the identity of a user
     /// </summary>
-    /// <param name="id">The unique identifier of the identity.</param>
-    /// <param name="data">Data for updating the Graph.</param>
+    /// <remarks>
+    /// Changes the names, the email address, the phone and the identity document of the user in the directory.
+    /// </remarks>
+    /// <param name="id">The identifier of the user in the platform.</param>
+    /// <param name="data">The new identity.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The identity was updated.</returns>
     [HttpPatch("{id}/identity")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateIdentity(Guid id, [FromBody] UpdateIdentityDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -60,13 +76,17 @@ public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
     }
 
     /// <summary>
-    /// Update the contact information of an existing user in Azure AD.
+    /// Updates the contact information of a user
     /// </summary>
-    /// <param name="id">The unique identifier of the identity.</param>
-    /// <param name="data">Data for updating the Graph.</param>
+    /// <remarks>
+    /// Changes the address, the contact phone and the other email addresses of the user in the directory.
+    /// </remarks>
+    /// <param name="id">The identifier of the user in the platform.</param>
+    /// <param name="data">The new contact information.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The contact information was updated.</returns>
     [HttpPatch("{id}/contact")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateContact(Guid id, [FromBody] UpdateContactInfoDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -77,13 +97,17 @@ public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
     }
 
     /// <summary>
-    /// Update the job information of an existing user in Azure AD.
+    /// Updates the job information of a user
     /// </summary>
-    /// <param name="id">The unique identifier of the identity.</param>
-    /// <param name="data">Data for updating the Graph.</param>
+    /// <remarks>
+    /// Changes the job title, the company, the department and the office of the user in the directory.
+    /// </remarks>
+    /// <param name="id">The identifier of the user in the platform.</param>
+    /// <param name="data">The new job information.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The job information was updated.</returns>
     [HttpPatch("{id}/job")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateJob(Guid id, [FromBody] UpdateJobDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -94,13 +118,17 @@ public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
     }
 
     /// <summary>
-    /// Delete an existing user in Azure AD.
+    /// Deletes a user
     /// </summary>
-    /// <param name="id">The unique identifier of the identity.</param>
-    /// <param name="data">Data for updating the Graph.</param>
+    /// <remarks>
+    /// Deletes the account from the directory. The user can no longer sign in.
+    /// </remarks>
+    /// <param name="id">The identifier of the user in the platform.</param>
+    /// <param name="data">The user to delete.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The user was deleted.</returns>
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteUser(Guid id, [FromBody] DeleteUserDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -111,13 +139,17 @@ public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
     }
 
     /// <summary>
-    /// Assign a group to an existing user in Azure AD.
+    /// Adds a user to a group
     /// </summary>
-    /// <param name="id">The unique identifier of the identity.</param>
-    /// <param name="data">Data for updating the Graph.</param>
+    /// <remarks>
+    /// Adds the user to the group of a role. If the user already belongs to it, nothing changes.
+    /// </remarks>
+    /// <param name="id">The identifier of the user in the platform.</param>
+    /// <param name="data">The role whose group the user joins.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The user belongs to the group.</returns>
     [HttpPost("{id}/group")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> AddGroup(Guid id, [FromBody] AddGroupToUserDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -128,13 +160,17 @@ public class UserController(IMediator mediator, IMapper mapper) : ControllerBase
     }
 
     /// <summary>
-    ///  Remove a group from an existing user in Azure AD.
+    /// Removes a user from a group
     /// </summary>
-    /// <param name="id">The unique identifier of the identity.</param>
-    /// <param name="data">Data for updating the Graph.</param>
+    /// <remarks>
+    /// Removes the user from the group of a role. If the user does not belong to it, nothing changes.
+    /// </remarks>
+    /// <param name="id">The identifier of the user in the platform.</param>
+    /// <param name="data">The role whose group the user leaves.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The user no longer belongs to the group.</returns>
     [HttpDelete("{id}/group")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> RemoveGroup(Guid id, [FromBody] RemoveGroupToUserDto data, CancellationToken cancellationToken)
     {
         data.Id = id;

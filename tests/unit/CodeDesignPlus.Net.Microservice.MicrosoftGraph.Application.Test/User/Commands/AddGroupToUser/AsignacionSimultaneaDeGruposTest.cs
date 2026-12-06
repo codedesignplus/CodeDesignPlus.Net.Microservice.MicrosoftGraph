@@ -75,8 +75,8 @@ public class AsignacionSimultaneaDeGruposTest
             Repositorio(documento, cita).Object, RepositorioDeRoles().Object, ProveedorDeIdentidad(cita).Object, Mock.Of<ICacheManager>());
 
         await Task.WhenAll(
-            handler.Handle(new AddGroupToUserCommand(Usuario, RolPropietario), CancellationToken.None),
-            handler.Handle(new AddGroupToUserCommand(Usuario, RolResidente), CancellationToken.None));
+            handler.Handle(new AddGroupToUserCommand(Usuario, RolPropietario), CancellationToken.None).AsTask(),
+            handler.Handle(new AddGroupToUserCommand(Usuario, RolResidente), CancellationToken.None).AsTask());
 
         Assert.Equal(2, documento.IdRoles.Count);
         Assert.Contains(GrupoPropietario, documento.IdRoles);
@@ -100,8 +100,8 @@ public class AsignacionSimultaneaDeGruposTest
         var quitar = new RemoveGroupToUserCommandHandler(repositorio.Object, RepositorioDeRoles().Object, identidad.Object, Mock.Of<ICacheManager>());
 
         await Task.WhenAll(
-            anadir.Handle(new AddGroupToUserCommand(Usuario, RolResidente), CancellationToken.None),
-            quitar.Handle(new RemoveGroupToUserCommand(Usuario, RolPropietario), CancellationToken.None));
+            anadir.Handle(new AddGroupToUserCommand(Usuario, RolResidente), CancellationToken.None).AsTask(),
+            quitar.Handle(new RemoveGroupToUserCommand(Usuario, RolPropietario), CancellationToken.None).AsTask());
 
         Assert.Single(documento.IdRoles);
         Assert.Contains(GrupoResidente, documento.IdRoles);

@@ -2,9 +2,9 @@ using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Services;
 
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Commands.RemoveGroupToUser;
 
-public class RemoveGroupToUserCommandHandler(IUserRepository userRepository, IRoleRepository roleRepository, IIdentityServer identityServer, ICacheManager cacheManager) : IRequestHandler<RemoveGroupToUserCommand>
+public class RemoveGroupToUserCommandHandler(IUserRepository userRepository, IRoleRepository roleRepository, IIdentityServer identityServer, ICacheManager cacheManager) : ICommandHandler<RemoveGroupToUserCommand>
 {
-    public async Task Handle(RemoveGroupToUserCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(RemoveGroupToUserCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -34,8 +34,10 @@ public class RemoveGroupToUserCommandHandler(IUserRepository userRepository, IRo
 
         // Si el grupo no estaba, el documento no cambio y la cache sigue coincidiendo con la base.
         if (!quitado)
-            return;
+            return Unit.Value;
 
         await cacheManager.RemoveAsync(user.IdentityProviderId.ToString());
+
+        return Unit.Value;
     }
 }

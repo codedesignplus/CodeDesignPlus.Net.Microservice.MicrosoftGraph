@@ -2,9 +2,9 @@ using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Services;
 
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Commands.DeleteUser;
 
-public class DeleteUserCommandHandler(IUserRepository repository, IIdentityServer identityServer, ICacheManager cacheManager) : IRequestHandler<DeleteUserCommand>
+public class DeleteUserCommandHandler(IUserRepository repository, IIdentityServer identityServer, ICacheManager cacheManager) : ICommandHandler<DeleteUserCommand>
 {
-    public async Task Handle(DeleteUserCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(DeleteUserCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -21,5 +21,7 @@ public class DeleteUserCommandHandler(IUserRepository repository, IIdentityServe
         await repository.DeleteAsync<UserAggregate>(aggregate.Id, cancellationToken);
         
         await cacheManager.RemoveAsync(aggregate.IdentityProviderId.ToString());
+
+        return Unit.Value;
     }
 }

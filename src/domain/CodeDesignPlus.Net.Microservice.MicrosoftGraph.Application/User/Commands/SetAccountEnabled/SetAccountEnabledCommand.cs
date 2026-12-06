@@ -5,7 +5,7 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Comman
 /// </summary>
 /// <param name="Id">El usuario, con su id de ms-users.</param>
 /// <param name="Enabled">Si puede iniciar sesión.</param>
-public record SetAccountEnabledCommand(Guid Id, bool Enabled) : IRequest;
+public record SetAccountEnabledCommand(Guid Id, bool Enabled) : ICommand;
 
 /// <summary>
 /// Valida el comando.

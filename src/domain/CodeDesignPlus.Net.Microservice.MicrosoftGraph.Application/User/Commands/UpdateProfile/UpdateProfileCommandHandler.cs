@@ -2,9 +2,9 @@ using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Services;
 
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Commands.UpdateProfile;
 
-public class UpdateProfileCommandHandler(IUserRepository repository, IMapper mapper, IIdentityServer identityServer, ICacheManager cacheManager) : IRequestHandler<UpdateProfileCommand>
+public class UpdateProfileCommandHandler(IUserRepository repository, IMapper mapper, IIdentityServer identityServer, ICacheManager cacheManager) : ICommandHandler<UpdateProfileCommand>
 {
-    public async Task Handle(UpdateProfileCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(UpdateProfileCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -22,5 +22,7 @@ public class UpdateProfileCommandHandler(IUserRepository repository, IMapper map
         await identityServer.UpdateContactInfoAsync(user.IdentityProviderId, userModel.Contact, cancellationToken);
         await identityServer.UpdateJobInfoAsync(user.IdentityProviderId, userModel.Job, cancellationToken);
         await cacheManager.RemoveAsync(user.IdentityProviderId.ToString());
+
+        return Unit.Value;
     }
 }

@@ -7,4 +7,4 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Querie
 /// </summary>
 /// <param name="Data">The sign-up data.</param>
 /// <param name="CheckEmailIsTaken">Whether to reject an email that already belongs to a user (see <see cref="ISignUpValidation"/>).</param>
-public record ValidateSignUpQuery(SignUpData Data, bool CheckEmailIsTaken) : IRequest<SignUpValidationResult>;
+public record ValidateSignUpQuery(SignUpData Data, bool CheckEmailIsTaken) : IQuery<SignUpValidationResult>;

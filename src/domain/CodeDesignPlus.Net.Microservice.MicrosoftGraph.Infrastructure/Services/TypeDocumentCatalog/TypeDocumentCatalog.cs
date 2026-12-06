@@ -2,8 +2,7 @@ using System.Reflection;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Models;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Services;
 using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.ValueObjects;
-using JsonSerializer = System.Text.Json.JsonSerializer;
-using JsonSerializerOptions = System.Text.Json.JsonSerializerOptions;
+using JsonSerializer = CodeDesignPlus.Net.Serializers.JsonSerializer;
 
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Infrastructure.Services.TypeDocumentCatalog;
 
@@ -70,7 +69,9 @@ public sealed class TypeDocumentCatalog : ITypeDocumentCatalog
 
         using var stream = assembly.GetManifestResourceStream(resourceName)!;
 
-        return JsonSerializer.Deserialize<List<TypeDocumentSeed>>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+        using var reader = new StreamReader(stream);
+
+        return JsonSerializer.Deserialize<List<TypeDocumentSeed>>(reader.ReadToEnd());
     }
 
     private static string Normalize(string code) => code.Trim().ToUpperInvariant();

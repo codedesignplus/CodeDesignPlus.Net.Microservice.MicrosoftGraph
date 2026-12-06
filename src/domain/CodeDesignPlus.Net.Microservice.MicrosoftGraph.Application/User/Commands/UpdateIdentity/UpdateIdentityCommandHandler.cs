@@ -3,9 +3,9 @@ using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Services;
 
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Commands.UpdateIdentity;
 
-public class UpdateIdentityCommandHandler(IUserRepository repository, IMapper mapper, IIdentityServer identityServer) : IRequestHandler<UpdateIdentityCommand>
+public class UpdateIdentityCommandHandler(IUserRepository repository, IMapper mapper, IIdentityServer identityServer) : ICommandHandler<UpdateIdentityCommand>
 {
-    public async Task Handle(UpdateIdentityCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(UpdateIdentityCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -18,5 +18,7 @@ public class UpdateIdentityCommandHandler(IUserRepository repository, IMapper ma
         ApplicationGuard.IsNull(userExist, Errors.UserNotExistInIdentityServer);
 
         await identityServer.UpdateUserAsync(user.IdentityProviderId, mapper.Map<Domain.Models.User>(request), cancellationToken);
+
+        return Unit.Value;
     }
 }

@@ -2,9 +2,9 @@ using CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Services;
 
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.Role.Commands.UpdateGroup;
 
-public class UpdateGroupCommandHandler(IRoleRepository repository, IMapper mapper, IIdentityServer identityServer) : IRequestHandler<UpdateGroupCommand>
+public class UpdateGroupCommandHandler(IRoleRepository repository, IMapper mapper, IIdentityServer identityServer) : ICommandHandler<UpdateGroupCommand>
 {
-    public  async Task Handle(UpdateGroupCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(UpdateGroupCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -21,5 +21,7 @@ public class UpdateGroupCommandHandler(IRoleRepository repository, IMapper mappe
         role.Update(request.Name, request.Description, request.IsActive);
 
         await repository.UpdateAsync(role, cancellationToken);
+
+        return Unit.Value;
     }
 }

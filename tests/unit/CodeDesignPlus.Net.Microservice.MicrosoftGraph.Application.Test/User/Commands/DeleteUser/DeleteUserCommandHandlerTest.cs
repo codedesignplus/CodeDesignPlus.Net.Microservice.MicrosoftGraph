@@ -24,7 +24,7 @@ public class DeleteUserCommandHandlerTest
         DeleteUserCommand request = null!;
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
 
         Assert.Equal(Errors.InvalidRequest.GetMessage(), exception.Message);
         Assert.Equal(Errors.InvalidRequest.GetCode(), exception.Code);
@@ -41,7 +41,7 @@ public class DeleteUserCommandHandlerTest
             .ReturnsAsync((UserAggregate)null!);
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
 
         Assert.Equal(Errors.UserNotFound.GetMessage(), exception.Message);
         Assert.Equal(Errors.UserNotFound.GetCode(), exception.Code);
@@ -63,7 +63,7 @@ public class DeleteUserCommandHandlerTest
             .ReturnsAsync((Domain.Models.User)null!);
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
 
         Assert.Equal(Errors.UserNotExistInIdentityServer.GetMessage(), exception.Message);
         Assert.Equal(Errors.UserNotExistInIdentityServer.GetCode(), exception.Code);

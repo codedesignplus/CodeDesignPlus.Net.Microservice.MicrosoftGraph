@@ -27,10 +27,10 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Comman
 /// <param name="signUpValidation">The sign-up rules.</param>
 /// <param name="mediator">The mediator, to reuse the creation and registration commands.</param>
 /// <param name="logger">The logger.</param>
-public class EnsureUserFromIdentityProviderCommandHandler(IUserRepository repository, IIdentityServer identityServer, ISignUpValidation signUpValidation, IMediator mediator, ILogger<EnsureUserFromIdentityProviderCommandHandler> logger) : IRequestHandler<EnsureUserFromIdentityProviderCommand, Guid>
+public class EnsureUserFromIdentityProviderCommandHandler(IUserRepository repository, IIdentityServer identityServer, ISignUpValidation signUpValidation, IMediator mediator, ILogger<EnsureUserFromIdentityProviderCommandHandler> logger) : ICommandHandler<EnsureUserFromIdentityProviderCommand, Guid>
 {
     /// <inheritdoc/>
-    public async Task<Guid> Handle(EnsureUserFromIdentityProviderCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Guid> Handle(EnsureUserFromIdentityProviderCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

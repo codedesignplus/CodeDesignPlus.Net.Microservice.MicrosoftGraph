@@ -4,7 +4,7 @@
     "http": {
       "commandName": "Project",
       "launchBrowser": true,
-      "launchUrl": "swagger",
+      "launchUrl": "health/ready",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },

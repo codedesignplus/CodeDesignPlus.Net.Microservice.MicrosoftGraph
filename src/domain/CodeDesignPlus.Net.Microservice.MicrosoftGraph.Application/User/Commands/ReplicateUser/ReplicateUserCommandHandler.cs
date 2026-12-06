@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Commands.ReplicateUser;
 
-public class ReplicateUserCommandHandler(IUserRepository repository, IPubSub pubsub) : IRequestHandler<ReplicateUserCommand>
+public class ReplicateUserCommandHandler(IUserRepository repository, IPubSub pubsub) : ICommandHandler<ReplicateUserCommand>
 {
-    public async Task Handle(ReplicateUserCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(ReplicateUserCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -15,5 +15,7 @@ public class ReplicateUserCommandHandler(IUserRepository repository, IPubSub pub
         await repository.CreateAsync(userAggregate, cancellationToken);
 
         await pubsub.PublishAsync(userAggregate.GetAndClearEvents(), cancellationToken);
+
+        return Unit.Value;
     }
 }

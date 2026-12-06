@@ -23,7 +23,7 @@ public class DeleteGroupCommandHandlerTest
         DeleteGroupCommand request = null!;
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
 
         Assert.Equal(Errors.InvalidRequest.GetMessage(), exception.Message);
         Assert.Equal(Errors.InvalidRequest.GetCode(), exception.Code);
@@ -40,7 +40,7 @@ public class DeleteGroupCommandHandlerTest
             .ReturnsAsync((RoleAggregate)null!);
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
 
         Assert.Equal(Errors.RoleNotFound.GetMessage(), exception.Message);
         Assert.Equal(Errors.RoleNotFound.GetCode(), exception.Code);
@@ -63,7 +63,7 @@ public class DeleteGroupCommandHandlerTest
             .ReturnsAsync((Domain.Models.Role)null!);
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
 
         Assert.Equal(Errors.GroupNotFoundInIdentityServer.GetMessage(), exception.Message);
         Assert.Equal(Errors.GroupNotFoundInIdentityServer.GetCode(), exception.Code);

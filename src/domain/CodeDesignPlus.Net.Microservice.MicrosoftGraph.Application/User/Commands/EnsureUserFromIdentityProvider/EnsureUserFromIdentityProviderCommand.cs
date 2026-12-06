@@ -6,7 +6,7 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Comman
 /// </summary>
 /// <param name="IdentityProviderId">The object id of the user in Entra.</param>
 /// <param name="Email">The email the token issuance event carries: <c>mail</c>, or the UPN when it is empty.</param>
-public record EnsureUserFromIdentityProviderCommand(Guid IdentityProviderId, string? Email) : IRequest<Guid>;
+public record EnsureUserFromIdentityProviderCommand(Guid IdentityProviderId, string? Email) : ICommand<Guid>;
 
 /// <summary>
 /// Validador de <see cref="EnsureUserFromIdentityProviderCommand"/>.

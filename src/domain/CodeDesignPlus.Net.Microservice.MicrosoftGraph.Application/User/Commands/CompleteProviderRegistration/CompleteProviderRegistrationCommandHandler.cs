@@ -2,9 +2,9 @@ using Microsoft.Extensions.Logging;
 
 namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Commands.CompleteProviderRegistration;
 
-public class CompleteProviderRegistrationCommandHandler(IUserRepository repository, IPubSub pubSub, ILogger<CompleteProviderRegistrationCommandHandler> logger) : IRequestHandler<CompleteProviderRegistrationCommand, Guid>
+public class CompleteProviderRegistrationCommandHandler(IUserRepository repository, IPubSub pubSub, ILogger<CompleteProviderRegistrationCommandHandler> logger) : ICommandHandler<CompleteProviderRegistrationCommand, Guid>
 {
-    public async Task<Guid> Handle(CompleteProviderRegistrationCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Guid> Handle(CompleteProviderRegistrationCommand request, CancellationToken cancellationToken)
     {
         logger.LogInformation("CompleteProviderRegistration started. Email: {Email} | IdentityProviderId: {IdentityProviderId}", request.Email, request.IdentityProviderId);
 
