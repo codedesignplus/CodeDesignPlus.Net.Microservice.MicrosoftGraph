@@ -289,6 +289,10 @@ public class IdentityServer(IGraphClient graph, IMapper mapper, ILogger<Identity
     /// <summary>
     /// Creates a new user.
     /// </summary>
+    /// <remarks>
+    /// El correo va en la identidad, que es con lo que la persona inicia sesión, y también en <c>mail</c>: el claim
+    /// <c>email</c> del token sale de ahí, y sin él la cuenta entra con el correo vacío.
+    /// </remarks>
     /// <param name="user">The user object representing the user to create.</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
     /// <returns>A task that represents the asynchronous operation.</returns>
@@ -303,6 +307,7 @@ public class IdentityServer(IGraphClient graph, IMapper mapper, ILogger<Identity
             GivenName = user.FirstName,
             Surname = user.LastName,
             AccountEnabled = user.IsActive,
+            Mail = user.Email,
             MailNickname = mailNickname,
             PasswordProfile = new PasswordProfile
             {
@@ -347,6 +352,9 @@ public class IdentityServer(IGraphClient graph, IMapper mapper, ILogger<Identity
     /// <remarks>
     /// La cuenta queda habilitada o no según <c>IsActive</c> de ms-users. Antes se forzaba a habilitada en cada
     /// actualización: editar el perfil de una cuenta que ms-users había desactivado la volvía a dejar entrar.
+    /// <para>
+    /// No lleva <c>mail</c>: aquí no cambia el correo de ingreso (la identidad), y <c>mail</c> no puede quedar distinto de él.
+    /// </para>
     /// </remarks>
     /// <param name="options">Las opciones de Graph, con los nombres de los atributos de extensión.</param>
     /// <param name="user">El usuario.</param>
@@ -501,6 +509,9 @@ public class IdentityServer(IGraphClient graph, IMapper mapper, ILogger<Identity
     /// <summary>
     /// Updates the contact information of a user.
     /// </summary>
+    /// <remarks>
+    /// Los correos de contacto van todos a <c>otherMails</c> y nunca a <c>mail</c>, que es siempre el correo de ingreso.
+    /// </remarks>
     /// <param name="id">The unique identifier of the user.</param>
     /// <param name="contact">The updated contact information.</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
@@ -519,11 +530,8 @@ public class IdentityServer(IGraphClient graph, IMapper mapper, ILogger<Identity
         if (!string.IsNullOrEmpty(contact.Phone))
             updateUser.BusinessPhones = [contact.Phone];
 
-        if (contact.Email != null)
-            updateUser.Mail = contact.Email[0];
-
-        if (contact.Email != null && contact.Email.Length > 1)
-            updateUser.OtherMails = [.. contact.Email[1..]];
+        if (contact.Email is { Length: > 0 })
+            updateUser.OtherMails = [.. contact.Email];
 
         return graph.Client.Users[id.ToString()].PatchAsync(updateUser, cancellationToken: cancellationToken);
     }
