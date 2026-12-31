@@ -7,7 +7,6 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.Role.Comman
 /// <param name="Name">The new name of the group. <example>Administrador</example></param>
 /// <param name="Description">What the users of the group do. <example>Manages the residential complex: residents, finances and assemblies.</example></param>
 /// <param name="IsActive">Whether the group is in use. <example>true</example></param>
-[DtoGenerator]
 public record UpdateGroupCommand(Guid Id, string Name, string Description, bool IsActive) : ICommand;
 
 public class Validator : AbstractValidator<UpdateGroupCommand>

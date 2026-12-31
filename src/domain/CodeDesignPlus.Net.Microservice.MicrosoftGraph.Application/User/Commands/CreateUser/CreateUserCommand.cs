@@ -12,7 +12,6 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Comman
 /// <param name="DocumentNumber">The number of the identity document, as printed on it. <example>1020456789</example></param>
 /// <param name="DocumentType">The type of the identity document, from the catalog of the country.</param>
 /// <param name="IsActive">Whether the account can sign in. <example>true</example></param>
-[DtoGenerator]
 public record CreateUserCommand(Guid Id, string FirstName, string LastName, string Email, string Phone, string? DisplayName, string DocumentNumber, DocumentType DocumentType, bool IsActive) : ICommand;
 
 public class Validator : AbstractValidator<CreateUserCommand>

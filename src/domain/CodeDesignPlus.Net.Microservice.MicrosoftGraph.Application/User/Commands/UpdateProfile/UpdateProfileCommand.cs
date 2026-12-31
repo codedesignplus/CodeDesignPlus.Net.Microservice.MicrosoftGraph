@@ -16,7 +16,6 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Application.User.Comman
 /// <param name="Contact">The contact information of the user.</param>
 /// <param name="Job">The job information of the user.</param>
 /// <param name="IsActive">Whether the account can sign in. <example>true</example></param>
-[DtoGenerator]
 public record UpdateProfileCommand(Guid Id, string FirstName, string LastName, string? DisplayName, string Email, string Phone, string DocumentNumber, DocumentType DocumentType, ContactInfo Contact, JobInfo Job, bool IsActive) : ICommand;
 
 public class Validator : AbstractValidator<UpdateProfileCommand>
