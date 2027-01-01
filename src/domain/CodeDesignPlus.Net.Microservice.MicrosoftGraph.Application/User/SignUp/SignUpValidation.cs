@@ -57,7 +57,7 @@ public sealed class SignUpValidation(IUserRepository repository, ITypeDocumentCa
             this.CheckDocumentNumber(violations, documentType, data.DocumentNumber);
         }
 
-        if (checkEmailIsTaken && emailIsUsable && await repository.ExistsAsync(data.Email!, cancellationToken))
+        if (checkEmailIsTaken && emailIsUsable && await repository.HasAccountAsync(data.Email!, cancellationToken))
         {
             violations.Add(new SignUpViolation(nameof(SignUpData.Email), Errors.UserAlreadyExists));
         }

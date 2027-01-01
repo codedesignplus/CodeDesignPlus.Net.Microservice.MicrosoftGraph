@@ -24,7 +24,7 @@ public sealed class RealSignUpValidation
     /// </summary>
     public RealSignUpValidation()
     {
-        repository.Setup(x => x.ExistsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync((string email, CancellationToken _) => email == ExistingEmail);
+        repository.Setup(x => x.HasAccountAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync((string email, CancellationToken _) => email == ExistingEmail);
 
         var options = Microsoft.Extensions.Options.Options.Create(new UserDocumentOptions
         {

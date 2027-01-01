@@ -16,6 +16,7 @@ public abstract class ConsumerServerBase : ServerBase<Program>, IClassFixture<Se
             x.Add("Vault:Enable", "false");
             x.Add("Vault:Address", "http://localhost:8200");
             x.Add("Vault:Token", "root");
+            x.Add("Vault:Transit:SecretContexts:vault_transit_password_temp", "test");
             x.Add("Solution", "CodeDesignPlus");
             x.Add("AppName", "my-test");
             x.Add("RabbitMQ:UserName", "guest");

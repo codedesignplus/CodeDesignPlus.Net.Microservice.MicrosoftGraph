@@ -4,13 +4,17 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Infrastructure.Reposito
 public class UserRepository(IServiceProvider serviceProvider, IOptions<MongoOptions> mongoOptions, ILogger<UserRepository> logger)
     : RepositoryBase(serviceProvider, mongoOptions, logger), IUserRepository
 {
-    public async Task<bool> ExistsAsync(string email, CancellationToken cancellationToken)
+    /// <inheritdoc/>
+    public Task<bool> HasAccountAsync(string email, CancellationToken cancellationToken)
     {
-        var item = await this.GetCollection<UserAggregate>().FindAsync(x => x.Email == email, cancellationToken: cancellationToken);
-
-        return await item.AnyAsync(cancellationToken);
+        return GetCollection<UserAggregate>().Find(x => x.Email == email && x.IdentityProviderId != Guid.Empty).AnyAsync(cancellationToken);
     }
 
+    /// <inheritdoc/>
+    public Task DiscardUnfinishedSignUpAsync(string email, CancellationToken cancellationToken)
+    {
+        return GetCollection<UserAggregate>().DeleteManyAsync(x => x.Email == email && x.IdentityProviderId == Guid.Empty, cancellationToken);
+    }
 
     public Task<UserAggregate> FindByEmailAsync(string email, CancellationToken cancellationToken)
     {

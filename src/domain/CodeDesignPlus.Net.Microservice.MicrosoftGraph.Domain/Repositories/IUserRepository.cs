@@ -2,7 +2,26 @@ namespace CodeDesignPlus.Net.Microservice.MicrosoftGraph.Domain.Repositories;
 
 public interface IUserRepository : IRepositoryBase
 {
-    Task<bool> ExistsAsync(string email, CancellationToken cancellationToken);
+    /// <summary>
+    /// Si ese correo ya tiene cuenta en el proveedor de identidad.
+    /// </summary>
+    /// <remarks>
+    /// El registro guarda al usuario antes de que el proveedor le cree la cuenta. Si la persona lo deja a medias, queda un
+    /// usuario sin identidad (<see cref="Guid.Empty"/>): ese no ocupa el correo.
+    /// </remarks>
+    /// <param name="email">The email address.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns><c>true</c> when a user with that email is linked to an identity of the provider.</returns>
+    Task<bool> HasAccountAsync(string email, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Descarta el registro a medias de ese correo, para que lo reemplace uno nuevo. Ningún otro micro lo conoce: el usuario
+    /// se anuncia cuando queda ligado a su identidad.
+    /// </summary>
+    /// <param name="email">The email address.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    Task DiscardUnfinishedSignUpAsync(string email, CancellationToken cancellationToken);
+
     Task<UserAggregate> FindByEmailAsync(string email, CancellationToken cancellationToken);
     Task<UserAggregate> GetByIdentityProviderId(Guid id, CancellationToken cancellationToken);
 

@@ -14,7 +14,7 @@ public class CreateUserCommandHandler(IUserRepository repository, IMapper mapper
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
-        var exist = await repository.ExistsAsync(request.Email, cancellationToken);
+        var exist = await repository.HasAccountAsync(request.Email, cancellationToken);
 
         ApplicationGuard.IsTrue(exist, Errors.UserAlreadyExists);
 
@@ -26,6 +26,8 @@ public class CreateUserCommandHandler(IUserRepository repository, IMapper mapper
         var idIdentityProvider = await identityServer.CreateUserAsync(user, cancellationToken);
 
         var userAggregate = UserAggregate.Create(request.Id, idIdentityProvider, Domain.Enums.IdentityProvider.MicrosoftEntraExternalId, request.FirstName, request.LastName, request.Email, request.Phone, request.DisplayName, request.DocumentNumber, request.DocumentType, key, ciphertext, false, request.IsActive);
+
+        await repository.DiscardUnfinishedSignUpAsync(request.Email, cancellationToken);
 
         await repository.CreateAsync(userAggregate, cancellationToken);
 

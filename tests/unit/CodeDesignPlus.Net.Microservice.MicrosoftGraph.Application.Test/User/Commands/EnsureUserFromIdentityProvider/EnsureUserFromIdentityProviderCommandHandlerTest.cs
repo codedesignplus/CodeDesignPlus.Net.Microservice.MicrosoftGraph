@@ -134,7 +134,7 @@ public class EnsureUserFromIdentityProviderCommandHandlerTest
     {
         // Arrange
         this.TheDirectoryHas(new SignUpProfile(identity, "joe@fake.com", "Joe", "Doe", null, "+573105550131", "13", "1023456781"));
-        repository.Setup(x => x.ExistsAsync("joe@fake.com", It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        repository.Setup(x => x.HasAccountAsync("joe@fake.com", It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         // Act
         var exception = await Assert.ThrowsAsync<ValidationException>(async () => await handler.Handle(new EnsureUserFromIdentityProviderCommand(identity, "joe@fake.com"), CancellationToken.None));

@@ -57,14 +57,14 @@ public class SignUpValidationTest
 
         // Assert
         Assert.Equal(ApplicationErrors.EmailIsInvalid.Code, Assert.Single(result.Violations).Error.Code);
-        repository.Verify(x => x.ExistsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        repository.Verify(x => x.HasAccountAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
     public async Task ValidateAsync_EmailAlreadyRegistered_RejectsTheEmail()
     {
         // Arrange
-        repository.Setup(x => x.ExistsAsync("joe@fake.com", It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        repository.Setup(x => x.HasAccountAsync("joe@fake.com", It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         // Act
         var result = await validation.ValidateAsync(Data(), checkEmailIsTaken: true, CancellationToken.None);
@@ -80,14 +80,14 @@ public class SignUpValidationTest
     public async Task ValidateAsync_EmailCheckNotRequested_DoesNotLookTheEmailUp()
     {
         // Arrange
-        repository.Setup(x => x.ExistsAsync("joe@fake.com", It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        repository.Setup(x => x.HasAccountAsync("joe@fake.com", It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         // Act
         var result = await validation.ValidateAsync(Data(), checkEmailIsTaken: false, CancellationToken.None);
 
         // Assert
         Assert.True(result.IsValid);
-        repository.Verify(x => x.ExistsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        repository.Verify(x => x.HasAccountAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
